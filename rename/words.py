@@ -1,4 +1,3 @@
-# looks for the old lettering (the row "ROOM" of the logo) in every picture, 4 directions, both light and dark. usage: words.py PART PARTS
 import sys,glob,json; sys.path[:0]=['C:/RebornRec/port2018/tools','C:/RebornRec/web/tools/lib']; from browface import *
 part,parts=int(sys.argv[1]),int(sys.argv[2]); a=np.asarray(Image.open(O+'Texture2D/Poster_DiscGolf.png').convert('RGB')).astype('f4')[923:966,760:952].mean(-1); a=(np.percentile(a,95)-a)/(np.percentile(a,95)-np.percentile(a,5)); a=a.clip(0,1)
 if part==0: Image.fromarray((a*255).astype('u1')).resize((768,172)).save(R+'link/brand/room_t.png')

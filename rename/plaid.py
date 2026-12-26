@@ -1,4 +1,3 @@
-# the plaid pattern repeats: fill the hole with the same pattern from next to it
 import sys; sys.path[:0]=['C:/RebornRec/port2018/tools','C:/RebornRec/web/tools/lib']
 from browword import *
 n='Texture2D/Paintball_Launcher_Skin_Plaid_tex.png'; D={}

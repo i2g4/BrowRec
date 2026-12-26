@@ -1,4 +1,3 @@
-# Which game scripts exist in the scenes we build (plus Resources)? Writes tools/used.txt: "dllguid fileID count" and per-area sizes.
 import os,re,sys,collections
 P='C:/RebornRec/port2018/ripped/ExportedProject/Assets'
 g2p={}; 
@@ -27,7 +26,6 @@ def find(n):
 sc=[find(n+'.unity') for n in ('main_root','splash_screen','empty','ProfileSelection','dormroom2','reccenter','Quest_additive','Quest_Foyer','Quest_Armory','Quest_Hallway1','Quest_Hallway2','Quest_Hallway3','Quest_DeadIsland','Quest_Hallway4','Quest_Library','Quest_Hallway5','Quest_Battlefield','Quest_Cafeteria','discgolf')]; print(sc)
 res=[os.path.join(d,f).replace('\\','/') for d,_,fs in os.walk(P) if '/Resources' in d.replace('\\','/') for f in fs if not f.endswith('.meta')]
 size=lambda s: sum(os.path.getsize(p) for p in s if os.path.isfile(p))/1e6
-# --- report
 for n,r in [(os.path.basename(s),[s]) for s in sc]+[('Resources',res),('scenes',sc),('all',sc+res)]:
     seen,scr=closure(r); print(f'{n:28s} assets {len(seen):6d}  {size(seen):7.0f} MB  script types {len(scr)}')
     if n in('scenes','all'): open(f'C:/RebornRec/port2018/tools/used_{n}.txt','w').write('\n'.join(f'{g} {f} {c}' for (f,g),c in scr.items()))

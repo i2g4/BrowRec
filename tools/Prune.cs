@@ -1,5 +1,4 @@
 using System; using System.Linq; using System.Collections.Generic; using Mono.Cecil; using Mono.Cecil.Cil;
-// Drops methods the scrambler added as decoys: scrambled name AND not reachable from any real entry point.
 public static class Prune {
   static HashSet<MethodDefinition> live = new HashSet<MethodDefinition>(); static Queue<MethodDefinition> todo = new Queue<MethodDefinition>();
   static HashSet<TypeDefinition> gen = new HashSet<TypeDefinition>(); static Dictionary<string, List<MethodDefinition>> virt = new Dictionary<string, List<MethodDefinition>>(); static HashSet<string> fam = new HashSet<string>();

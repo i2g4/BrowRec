@@ -1,4 +1,3 @@
-# heal.py [apply]: puts back settings that Unity erased on 21 Dec when it re-saved files whose code was missing. Source: the untouched extraction ripped6.
 import re,os,sys,collections,shutil
 A='C:/RebornRec/port2018/ripped/ExportedProject/Assets'; B='C:/RebornRec/port2018/ripped6/ExportedProject/Assets'; apply=sys.argv[1:]==['apply']
 def guids(R):

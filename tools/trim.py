@@ -1,6 +1,5 @@
-# Moves every asset the chosen scenes never use to ripped/unused (nothing deleted). Keeps all shaders, code and project settings references.
 import os,re,shutil,glob
-src=open('C:/RebornRec/port2018/tools/used.py').read().split('# --- report')[0]; exec(src)
+src=open('C:/RebornRec/port2018/tools/used.py').read().split('\nfor n,r in [(os')[0]; exec(src)
 ps=set(); 
 for f in glob.glob(P+'/../ProjectSettings/*.asset'):
     if 'EditorBuild' in f: continue

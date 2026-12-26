@@ -1,6 +1,4 @@
 param([switch]$NoPatch,[switch]$DataOnly)
-# -DataOnly: only pictures/shaders/scenes changed. Stops Unity as soon as the game data is written and keeps the code of the last build (about 3 min).
-# Full rebuild that fits in 16 GB: patch the game code, let Unity work until its last stage, close Unity, then run that stage alone (link.ps1).
 $r='C:\RebornRec\port2018'; $p="$r\ripped\ExportedProject"; $t=[Diagnostics.Stopwatch]::StartNew(); $env:EMCC_CORES='3'
 foreach($x in $p,"$r\probe"){ Copy-Item "$r\port_src\PortShim.cs" "$x\Assets\PortShim\PortShim.cs" }
 if(-not $NoPatch -and -not $DataOnly){ & "$r\..\web\tools\py\python.exe" -W ignore -I "$r\tools\used.py" | Select-Object -Last 3; & "$r\tools\patch.ps1" -Prune -Hook -Reach -Write -To ripped/ExportedProject | Select-Object -Last 6 }

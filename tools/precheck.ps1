@@ -1,4 +1,3 @@
-# Quick check before a long build: patches a test copy of the game code and compiles port_src\PortShim.cs against it (about 15 s).
 $r='C:\RebornRec\port2018'; New-Item -ItemType Directory -Force "$r\link\chk\Assets\Plugins" | Out-Null; & "$r\tools\patch.ps1" -Prune -Hook -Reach -Write -To link/chk | Select-Object -Last 3
 $u="$r\Unity\Editor\Data"; $m="$u\MonoBleedingEdge\lib\mono\4.5"; $a=@("$m\mcs.exe",'-target:library',"-out:$r\link\chk\chk.dll",'-nostdlib','-noconfig',"-r:$m\mscorlib.dll","-r:$m\System.dll","-r:$m\System.Core.dll")
 Get-ChildItem "$u\Managed\UnityEngine\*.dll" | ForEach-Object { $a+="-r:$($_.FullName)" }; Get-ChildItem "$r\ripped\ExportedProject\Assets\Plugins\*.dll" | Where-Object Name -ne 'RecRoomCode.dll' | ForEach-Object { $a+="-r:$($_.FullName)" }

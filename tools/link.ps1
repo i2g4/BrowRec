@@ -1,5 +1,4 @@
 param([int]$Cores=2)
-# Runs only the last build stage (bitcode -> wasm) without Unity in memory. Inputs: link\Data\Native\build.bc, link\args.resp. Output: link\out
 $r='C:\RebornRec\port2018'; $b="$r\Unity\Editor\Data\PlaybackEngines\WebGLSupport\BuildTools"; $t=[Diagnostics.Stopwatch]::StartNew()
 $env:EM_CONFIG="$b\emscripten.config"; $env:LLVM="$b\Emscripten_FastComp_Win"; $env:NODE="$r\Unity\Editor\Data\Tools\nodejs\node.exe"; $env:EMSCRIPTEN="$b\Emscripten"
 $env:EMSCRIPTEN_TMP="$r\link\tmp"; $env:EM_CACHE="$b\Emscripten_FastComp_Win\cache"; $env:EMSCRIPTEN_NATIVE_OPTIMIZER="$b\Emscripten_FastComp_Win\optimizer.exe"; $env:BINARYEN="$b\Emscripten_FastComp_Win\binaryen"

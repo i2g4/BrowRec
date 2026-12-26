@@ -1,4 +1,3 @@
-"""Replaces whole functions in a finished wasm file. patch(bytes, {function index: new body without locals}) -> bytes"""
 def rd(b,i):
     v=s=0
     while True:
@@ -55,7 +54,6 @@ def index(sym,name):
     r=[int(l.split(':')[0]) for l in open(sym,encoding='utf8') if l.split(':',1)[1].strip().lstrip('_').startswith(name.lstrip('_'))]
     assert len(r)==1,(name,r); return r[0]
 def body(b,f):
-    """raw bytes of one function's body"""
     n=imports(b)
     for k,s,i,e in sections(b):
         if k==10:
@@ -65,5 +63,4 @@ def body(b,f):
                 if x+n==f: return bytes(b[q:q+l]),q
                 p=q+l
 def swap(b,f,old,new,times):
-    """same-length replacement inside one function"""
     t,q=body(b,f); assert len(old)==len(new) and t.count(old)==times,('found',t.count(old),'in',f); t=t.replace(old,new); return bytes(b[:q])+t+bytes(b[q+len(t):])

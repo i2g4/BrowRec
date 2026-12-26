@@ -1,6 +1,5 @@
-# any old square face still in the FINISHED pictures? normal, thin outline and eye patch; every layer, all 4 directions. usage: leftover.py PART PARTS [only this name]
 import sys,glob,os,json; sys.path[:0]=['C:/RebornRec/port2018/tools','C:/RebornRec/web/tools/lib']; from browface import *
-part,parts=int(sys.argv[1]),int(sys.argv[2]); only=sys.argv[3:]; only=open(only[0][1:]).read().split() if only and only[0][0]=='@' else only   # @file = a list of names
+part,parts=int(sys.argv[1]),int(sys.argv[2]); only=sys.argv[3:]; only=open(only[0][1:]).read().split() if only and only[0][0]=='@' else only
 f=np.asarray(t0.resize((400,400),Image.BICUBIC)).astype('f4')/255; ln=np.clip(dil(f>.5,5).astype('f4')-(f>.5),0,1)
 a=np.asarray(Image.open((O if os.path.exists(O+'Texture2D/PaintballShield_PirateSkin_Spec.png') else A)+'Texture2D/PaintballShield_PirateSkin_Spec.png').convert('RGBA')).astype('f4')[632:786,685:839,:3].mean(-1); a=(a-a.min())/(np.percentile(a,97)-a.min()); pt=(a<.4).astype('f4')
 if part==0: Image.fromarray(np.hstack([np.asarray(Image.fromarray((x*255).astype('u1')).resize((300,300))) for x in(f,ln,pt)])).save(R+'link/brand/pt.png')

@@ -1,4 +1,3 @@
-# written "Rec Room" -> "BrowRec" in scenes and prefabs (only lines a player reads). Room names (Rec Center, Rec Royale ...), web addresses, code names stay. Backups: link/brand/text/
 import re,os,shutil,glob,sys
 A='C:/RebornRec/port2018/ripped/ExportedProject/Assets/'; K='C:/RebornRec/port2018/link/brand/text/'; tot=0
 KEY=re.compile(r'^\s*(- )?(m_Text|m_text|Message|defaultMessage|[A-Za-z]*Message|Description|Title|message|description|title|Tooltip\w*|Name|FriendlyName|DisplayName): ')

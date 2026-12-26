@@ -1,4 +1,3 @@
-"""Rewrite the extracted placeholder shaders: same name, properties and draw state as the original; new shader code for the web."""
 import sys, os, re, glob; sys.path.insert(0, 'C:/RebornRec/web/tools/lib')
 import UnityPy
 R = 'C:/RebornRec/port2018/'; G = R + 'game/Recroom_Release_Data/'; OUT = R + 'ripped/ExportedProject/Assets/Shader/'
@@ -21,7 +20,7 @@ def props(p):
         else: v = '%s) = "%s" {}' % ({2:'2D',3:'3D',4:'Cube',5:'2DArray',6:'CubeArray'}.get(q['m_DefTexture']['m_TexDim'], '2D'), q['m_DefTexture']['m_DefaultName'])
         out.append(f'\t\t{a}{q["m_Name"]} ("{q["m_Description"]}", {v}')
     return '\n'.join(out)
-LIT = {  # surface body per shader; IN.uv is the first UV set
+LIT = {
  'Shader Forge/Props/PBR_Standard': '''float4 d=tex2D(_DecalTex,uv(_DecalTex)); float4 s=tex2D(_SpecTex,uv(_SpecTex)); o.Albedo=lerp(tex2D(_MainTex,uv(_MainTex)).rgb*_Color.rgb,d.rgb*_DecalColor.rgb,d.a*_DecalColor.a);
    o.Specular=s.rgb*_SPECGLOSSMAP.rgb; o.Smoothness=s.a*_Gloss; float3 n=UnpackNormal(tex2D(_NORMALMAP,uv(_NORMALMAP))); o.Normal=normalize(float3(n.xy*_Norm_Mult,n.z)); o.Emission=tex2D(_Emission,uv(_Emission)).rgb*_EmissionColor.rgb*_EmissionScale;''',
  'Standard (No Culling)': 'float4 c=tex2D(_MainTex,uv(_MainTex))*_Color; o.Albedo=c.rgb*(1-_Metallic*0.96); o.Specular=lerp(0.04,c.rgb,_Metallic); o.Smoothness=_Glossiness;',

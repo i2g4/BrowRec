@@ -1,4 +1,3 @@
-"""Wait for the download, then load the build in AssetRipper and export a Unity project. Stops AssetRipper if free RAM drops below 1.2 GB."""
 import ctypes, os, subprocess, sys, threading, time, urllib.parse, urllib.request
 ROOT = r'C:\RebornRec\port2018'; API = 'http://127.0.0.1:8031'
 class M(ctypes.Structure): _fields_ = [('l', ctypes.c_ulong), ('load', ctypes.c_ulong)] + [(n, ctypes.c_ulonglong) for n in ('tot', 'free', 'a', 'b', 'c', 'd', 'e')]

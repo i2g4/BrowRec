@@ -1,4 +1,3 @@
-# zooms in on every find of leftover.py, measures it exactly, makes a numbered sheet. usage: triage.py [threshold] -> triage.txt + tri*.png
 import sys,glob,os,json; sys.argv=[sys.argv[0],'x']+sys.argv[1:]; sys.path[:0]=['C:/RebornRec/port2018/tools','C:/RebornRec/web/tools/lib']
 from browface import *; from PIL import ImageDraw
 thr=float(sys.argv[2]) if len(sys.argv)>2 else .62; J=[]
@@ -11,7 +10,7 @@ def tc(z,rot):
         for kd,ti in K.items(): t=np.asarray(ti.rotate(rot).resize((z,z),Image.BOX)).astype('f4'); t-=t.mean(); t/=np.sqrt((t*t).sum()); L.append((kd,np.conj(rf(t,(Q,Q)))))
         TC[z,rot]=(np.conj(rf(np.ones((z,z),'f4'),(Q,Q))),L)
     return TC[z,rot]
-def score(im,x,y,s,rot):   # exact place: bring the find to 64 pixels, try sizes and shifts
+def score(im,x,y,s,rot):
     m=round(s*.35); k=64/s; w=min(Q,round((s+2*m)*k)); a=np.asarray(im.crop((x-m,y-m,x+s+m,y+s+m)).resize((w,w),Image.BOX if k<1 else Image.BICUBIC)).astype('f4'); best=(0,)
     for ch in chans(a):
         d=ch-ch.mean(); G,G2=rf(d,(Q,Q)),rf(d*d,(Q,Q))

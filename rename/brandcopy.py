@@ -1,4 +1,3 @@
-# copies every changed picture from link/brand/new into the project; every one must have its original kept and the same size
 import glob,os,shutil,sys; sys.path.insert(0,'C:/RebornRec/web/tools/lib'); from PIL import Image
 R='C:/RebornRec/port2018/'; A=R+'ripped/ExportedProject/Assets/'; O=R+'link/brand/orig/'; N=R+'link/brand/new/'; L=[]; t=0
 for p in glob.glob(N+'**/*.png',recursive=True):

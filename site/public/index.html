@@ -21,27 +21,23 @@ html,body{margin:0;height:100%;background:#15181d;color:#eee;font:16px system-ui
 <script>
 const $=i=>document.getElementById(i), send=t=>{try{navigator.sendBeacon('/log',String(t).slice(0,3000))}catch(e){}};
 let shown=0; function fail(m){send('FAIL '+m); if(shown++)return; $('err').textContent='The game hit a problem and may have stopped. Reload the page to try again.'; $('err').style.display='block';}
-window.alert=m=>fail(m); // Unity reports crashes with a pop-up
+window.alert=m=>fail(m);
 const HINT={live:'<b>Left click</b> take photo · <b>R</b> flip camera · <b>G</b> put down · <b>Tab</b> all buttons',photo:'<b>P</b> print photo · <b>Left click</b> take another · <b>G</b> put down · <b>Tab</b> all buttons'};
 function hint(t){const m=/PORT hint (\w+)/.exec(t); if(m){$('hint').innerHTML=HINT[m[1]]||''; $('hint').hidden=!HINT[m[1]];}}
-// buttons for old Rec Room websites: only copies in the Wayback Machine may open, always in a new tab. If the browser blocks that, a link shows up instead
 window.oldPage=u=>{ u=String(u); if(!/^https:\/\/web\.archive\.org\/web\/\d+\/https?:\/\//.test(u)){console.log('PORT blocked web page '+u);return} console.log('PORT opens '+u); if(document.exitPointerLock)document.exitPointerLock(); let w=null; try{w=window.open(u,'_blank')}catch(e){} if(w){try{w.opener=null}catch(e){}return}
   const a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Click here to open the old web page'; a.style.cssText='position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#ff8a3d;color:#15181d;font-weight:600;border-radius:8px;padding:12px 18px;z-index:9'; a.onclick=()=>a.remove(); document.body.append(a); setTimeout(()=>a.remove(),15000); };
 const keep=/PORT|Exception|Error|error|Failed|Unable/; for(const k of ['log','warn','error']){const o=console[k].bind(console); console[k]=(...a)=>{o(...a); const t=a.join(' '); hint(t); if(k==='error'||keep.test(t))send(k+' '+t);}}
-// the PC game asks for fullscreen when it starts; the player can still use F11
 for(const k of ['requestFullscreen','webkitRequestFullscreen','webkitRequestFullScreen'])if(k in Element.prototype)Element.prototype[k]=()=>Promise.resolve();
 UnityLoader.Error.handler=(e)=>{fail((e&&e.message)||e);return true;};
-// The game grabs the mouse once and never notices when the browser lets go of it (Esc, another window, a screen recording). Then the hidden mouse stops at the edge of the screen and you cannot turn further. So: remember if the game wants the mouse and grab it again on the next click.
 let want=false, el=null, eat=false; let grab=Element.prototype.requestPointerLock, let_go=Document.prototype.exitPointerLock, held=()=>!!document.pointerLockElement, lost=()=>want&&!held();
 const tip=()=>{ clearTimeout(tip.t); if(lost())tip.t=setTimeout(()=>{$('back').hidden=!lost()},500); else $('back').hidden=true; }, again=()=>{ if(lost()&&el&&document.hasFocus())el.requestPointerLock(); };
-Element.prototype.requestPointerLock=function(...a){ want=true; el=this; tip(); let p; try{p=grab.apply(this,a)}catch(e){} if(p&&p.catch)p.catch(e=>{ send('mouse grab refused: '+e.name+' '+e.message); clearTimeout(again.t); again.t=setTimeout(again,1300); }); return p; }; // browsers refuse for about a second after Esc
+Element.prototype.requestPointerLock=function(...a){ want=true; el=this; tip(); let p; try{p=grab.apply(this,a)}catch(e){} if(p&&p.catch)p.catch(e=>{ send('mouse grab refused: '+e.name+' '+e.message); clearTimeout(again.t); again.t=setTimeout(again,1300); }); return p; };
 Document.prototype.exitPointerLock=function(){ want=false; clearTimeout(again.t); tip(); return let_go.call(this); };
 document.addEventListener('pointerlockchange',tip);
-window.addEventListener('mousedown',e=>{ if(!lost())return; eat=true; e.stopImmediatePropagation(); e.preventDefault(); again(); },true); // this click only brings the mouse back: it must not throw what you hold
+window.addEventListener('mousedown',e=>{ if(!lost())return; eat=true; e.stopImmediatePropagation(); e.preventDefault(); again(); },true);
 window.addEventListener('mouseup',e=>{ if(!eat)return; eat=false; e.stopImmediatePropagation(); },true);
 window.addEventListener('mousemove',e=>{ if(lost())e.stopImmediatePropagation(); },true);
 window.addEventListener('keydown',e=>{ if(lost()&&/^Key[WASD]$/.test(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)again(); },true);
-// starting from a click lets the browser play sound right away; ?auto starts by itself (used by the tests)
 function start(){ $('play').hidden=true; $('bar').hidden=false; $('msg').textContent='Loading the game…';
 window.game=UnityLoader.instantiate('game','Build/out.json',{onProgress:(g,p)=>{$('fill').style.width=(p*100)+'%'; if(p>=.9)$('msg').textContent='Starting BrowRec…'; if(p>=1)setTimeout(()=>$('load').remove(),500);},
  Module:{onRuntimeInitialized(){send('started')}}});}

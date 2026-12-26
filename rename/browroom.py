@@ -1,7 +1,6 @@
-# the logos the face search cannot see (a cube instead of the face, upside down, blurry): found by the letters ROOM (link/brand/room*.txt)
 import sys,glob; sys.path[:0]=['C:/RebornRec/port2018/tools','C:/RebornRec/web/tools/lib']; from browword import *
 t=crop(letters([('R',4,4),('O',183,4),('O',421,4),('M',658,4)],930,275)); ti=Image.fromarray((t*255).astype('u1'))
-def look(c,w,up):   # letters of width w in a picture channel: (score, x, y, h)
+def look(c,w,up):
     h=max(6,round(w*t.shape[0]/t.shape[1])); S=c.shape
     if w>=S[1] or h>=S[0]: return (0,)
     a=np.asarray(ti.rotate(180*up).resize((w,h),Image.BOX)).astype('f4'); a-=a.mean(); a/=np.sqrt((a*a).sum()); c=c-c.mean(); G,G2=rf(c),rf(c*c); o=np.conj(rf(np.ones((h,w),'f4'),S)); cut=lambda x:x[:S[0]-h+1,:S[1]-w+1]; m1=cut(irf(G*o,S)); m2=cut(irf(G2*o,S)); z=np.abs(cut(irf(G*np.conj(rf(a,S)),S)))/np.sqrt(np.maximum(m2-m1*m1/(w*h),w*h*25)); i=int(z.argmax()); y,x=divmod(i,z.shape[1]); return float(z.flat[i]),x,y,h

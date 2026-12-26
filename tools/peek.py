@@ -1,4 +1,3 @@
-"""peek.py [-old] NAME.. : where functions sit in the call table, so a running page can call them:  peek(NAME,args..). Writes link/acts/live.js"""
 import sys,re,json; sys.path.insert(0,'C:/RebornRec/port2018/tools'); import wasmpatch as W, calls as C
 r='C:/RebornRec/port2018/'; b=open(r+('site/public' if '-old' in sys.argv else 'site/stage')+'/Build/out.wasm.code.unityweb','rb').read(); T,F=W.types(b); n=W.imports(b); ex={}; el={}
 for k,s,i,e in W.sections(b):

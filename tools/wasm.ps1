@@ -1,4 +1,3 @@
-# asm.js -> wasm only (last part of link.ps1), with a copy of asm2wasm whose stack is 512 MB instead of 1-8 MB: null checks make some functions very deep
 $r='C:\RebornRec\port2018'; $o="$r\link\out"; $d="$r\Unity\Editor\Data\PlaybackEngines\WebGLSupport\BuildTools\Emscripten_FastComp_Win\binaryen\bin"; $x="$d\asm2wasm_bigstack.exe"
 if(-not (Test-Path $x)){ $b=[IO.File]::ReadAllBytes("$d\asm2wasm.exe"); $e=[BitConverter]::ToInt32($b,0x3c); if([BitConverter]::ToUInt16($b,$e+24) -ne 0x20b){'not 64-bit'; exit 1}
   "old stack $([BitConverter]::ToInt64($b,$e+24+72)/1MB) MB"; [BitConverter]::GetBytes([long]536870912).CopyTo($b,$e+24+72); [IO.File]::WriteAllBytes($x,$b) }

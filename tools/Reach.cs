@@ -1,12 +1,10 @@
 using System; using System.Linq; using System.Text; using System.Collections.Generic; using Mono.Cecil; using Mono.Cecil.Cil;
-// Second pass. Finds which types can really exist in our scenes, and empties every method that only other rooms could reach.
-// Dead overrides keep their signature and call PortShim.PortStub.Hit(number) so a wrong guess is visible; tools/stubs.txt maps numbers to names.
 public static class Reach {
   static ModuleDefinition M; static HashSet<TypeDefinition> inst = new HashSet<TypeDefinition>(); static HashSet<MethodDefinition> live = new HashSet<MethodDefinition>(); static Queue<MethodDefinition> todo = new Queue<MethodDefinition>();
   static HashSet<string> fam = new HashSet<string>(); static Dictionary<string, List<MethodDefinition>> virt = new Dictionary<string, List<MethodDefinition>>(); static HashSet<string> names = new HashSet<string>(); static Dictionary<string, List<TypeDefinition>> byName = new Dictionary<string, List<TypeDefinition>>();
   static bool Scr(string n) { foreach (var p in new[] { "get_", "set_", "add_", "remove_" }) if (n.StartsWith(p)) n = n.Substring(p.Length); if (n.Length != 11) return false; foreach (char c in n) if (c < 'A' || c > 'Z') return false; return true; }
   static uint[] X; static uint R(uint v, int s) { return (v << s) | (v >> (32 - s)); }
-  public static int Id(string ns, string name) { // Unity's file id for a script inside a dll: MD4("s\0\0\0" + namespace + name)
+  public static int Id(string ns, string name) {
     var m = Encoding.UTF8.GetBytes("s\0\0\0" + ns + name); int len = ((m.Length + 8) / 64 + 1) * 64; var b = new byte[len]; Array.Copy(m, b, m.Length); b[m.Length] = 0x80; BitConverter.GetBytes((long)m.Length * 8).CopyTo(b, len - 8);
     uint A = 0x67452301, B = 0xefcdab89, C = 0x98badcfe, D = 0x10325476; int[] o2 = { 0, 4, 8, 12, 1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15 }, o3 = { 0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15 }; int[] s1 = { 3, 7, 11, 19 }, s2 = { 3, 5, 9, 13 }, s3 = { 3, 9, 11, 15 };
     for (int p = 0; p < len; p += 64) { X = new uint[16]; for (int i = 0; i < 16; i++) X[i] = BitConverter.ToUInt32(b, p + i * 4); uint a = A, bb = B, c = C, d = D;
@@ -19,17 +17,16 @@ public static class Reach {
   static void Mark(MethodDefinition m) { if (m == null || m.Module != M || !live.Add(m)) return; todo.Enqueue(m); if (m.DeclaringType.IsValueType) Inst(m.DeclaringType); Cctor(m.DeclaringType); if (m.IsVirtual) Family(Key(m)); }
   static void Cctor(TypeDefinition t) { if (t.HasMethods) foreach (var m in t.Methods) if (m.IsStatic && m.IsConstructor) Mark(m); }
   static void Family(string k) { if (!fam.Add(k)) return; List<MethodDefinition> l; if (virt.TryGetValue(k, out l)) foreach (var m in l) if (inst.Contains(m.DeclaringType)) Mark(m); }
-  // scrambled overrides of classes and interfaces from the other game DLLs are called from there too
   static Dictionary<TypeDefinition, HashSet<string>> outs = new Dictionary<TypeDefinition, HashSet<string>>();
   static HashSet<string> Outs(TypeDefinition t) { HashSet<string> h; if (outs.TryGetValue(t, out h)) return h; outs[t] = h = new HashSet<string>(); var q = new Queue<TypeReference>(); if (t.BaseType != null) q.Enqueue(t.BaseType); foreach (var i in t.Interfaces) q.Enqueue(i.InterfaceType);
     for (int n = 0; q.Count > 0 && n < 60; n++) { TypeDefinition d = null; try { d = q.Dequeue().Resolve(); } catch { } if (d == null) continue; if (d.Module != M) foreach (var m in d.Methods) if (m.IsVirtual && Scr(m.Name)) h.Add(Key(m)); if (d.BaseType != null) q.Enqueue(d.BaseType); foreach (var i in d.Interfaces) q.Enqueue(i.InterfaceType); } return h; }
-  static bool Ext(MethodDefinition m) { return m.IsVirtual && (!Scr(m.Name) || Outs(m.DeclaringType).Contains(Key(m))); } // overrides of outside types (ToString, Awake, MoveNext, Dispose...) can be called from outside
+  static bool Ext(MethodDefinition m) { return m.IsVirtual && (!Scr(m.Name) || Outs(m.DeclaringType).Contains(Key(m))); }
   public static void Inst(TypeReference r) { var g = r as GenericInstanceType; if (g != null) foreach (var a in g.GenericArguments) Arg(a); var t = Def(r); if (t == null || !inst.Add(t)) return; Cctor(t); bool obj = IsObj(t);
     if (t.BaseType != null) Inst(t.BaseType); if (t.DeclaringType != null) Cctor(t.DeclaringType);
     foreach (var m in t.Methods) if (m.IsConstructor || (m.IsVirtual && (fam.Contains(Key(m)) || Ext(m) || m.HasOverrides)) || (obj && !Scr(m.Name)) || names.Contains(m.Name) || m.CustomAttributes.Any(a => a.AttributeType.Name.Contains("RPC"))) Mark(m);
     foreach (var f in t.Fields) { if (!f.IsStatic) { if (obj || t.IsSerializable) Data(f.FieldType); } }
     foreach (var a in t.CustomAttributes) At(a); }
-  static void Data(TypeReference r) { var g = r as GenericInstanceType; if (g != null) foreach (var a in g.GenericArguments) Data(a); var d = Def(r); if (d != null && !IsObj(d) && !d.IsInterface && !d.IsAbstract) Inst(d); } // unity fills serialised fields itself
+  static void Data(TypeReference r) { var g = r as GenericInstanceType; if (g != null) foreach (var a in g.GenericArguments) Data(a); var d = Def(r); if (d != null && !IsObj(d) && !d.IsInterface && !d.IsAbstract) Inst(d); }
   static void Arg(TypeReference r) { var d = Def(r); if (r is GenericInstanceType) foreach (var a in ((GenericInstanceType)r).GenericArguments) Arg(a); if (d != null && !IsObj(d) && !d.IsInterface) Inst(d); }
   static void At(CustomAttribute a) { Inst(a.AttributeType); try { var n = a.AttributeType.Name; if (n == "RequireComponent") foreach (var x in a.ConstructorArguments) { var t = x.Value as TypeReference; if (t != null) Inst(t); } } catch { } }
   static readonly HashSet<string> look = new HashSet<string> { "GetComponent", "GetComponents", "GetComponentInChildren", "GetComponentsInChildren", "GetComponentInParent", "GetComponentsInParent", "FindObjectOfType", "FindObjectsOfType", "Load", "LoadAll", "LoadAsync", "Instantiate", "FindObjectsOfTypeAll" };

@@ -1,5 +1,4 @@
 param([switch]$Write,[switch]$Prune,[switch]$Hook,[switch]$Reach,[string]$To='probe')
-# Make a web-safe copy of the ORIGINAL game code: drop attribute settings whose name no longer exists (the scrambler renamed them).
 $r='C:\RebornRec\port2018'; $src="$r\game\Recroom_Release_Data\Managed"
 Add-Type -Path 'C:\RebornRec\builds\BepInEx\core\Mono.Cecil.dll'
 Add-Type -ReferencedAssemblies 'C:\RebornRec\builds\BepInEx\core\Mono.Cecil.dll','netstandard' -TypeDefinition @'
@@ -37,5 +36,5 @@ if($Prune){ $k=New-Object 'Collections.Generic.HashSet[string]'; Get-Content "$r
 if($Hook){ [Hooks]::Run($m); [Hooks]::Log }
 if($Reach){ $g=(Select-String "$r\ripped\ExportedProject\Assets\Plugins\RecRoomCode.dll.meta" -Pattern 'guid: (\w+)').Matches[0].Groups[1].Value
   $u=Get-Content "$r\tools\used_all.txt" | Where-Object { $_.StartsWith($g) } | ForEach-Object { ($_ -split ' ')[1] }; [Reach]::Run($m,@($u),@(Get-Content "$r\tools\extra.txt"),"$r\tools\stubs.txt") }
-if($Write){ $m.Assembly.Name.Name='RecRoomCode'; $m.Name='RecRoomCode.dll'; $o="$r\$To\Assets\Plugins\RecRoomCode.dll"; # Unity reserves the name Assembly-CSharp and would not link its scripts
+if($Write){ $m.Assembly.Name.Name='RecRoomCode'; $m.Name='RecRoomCode.dll'; $o="$r\$To\Assets\Plugins\RecRoomCode.dll";
   $m.Write($o); "written $To $((Get-Item $o).Length)" }

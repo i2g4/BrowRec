@@ -1,4 +1,3 @@
-# Only our own tools belong here. Never the game: no code, pictures, sounds or builds of it.
 *.dll
 *.exe
 *.assets

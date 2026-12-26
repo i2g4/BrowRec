@@ -1,7 +1,6 @@
-# the 3D "REC ROOM" sign -> BrowRec, in the same place and size. Same number of points as before, so the copies melted into the Rec Center are swapped in place.
 import sys; sys.path[:0]=['C:/RebornRec/port2018/tools','C:/RebornRec/web/tools/lib']; from meshfile import *; import browword as W; from PIL import Image,ImageDraw; import math,collections
 R='C:/RebornRec/port2018/'; A=R+'ripped/ExportedProject/Assets/'; O=R+'link/brand/orig/Mesh/'
-def trace(m):   # outlines of the shape between pixels, ink on the left
+def trace(m):
     m=np.pad(m,2); H,Wd=m.shape; h=m>.5; E={}
     def put(a,b): E.setdefault(a,[]).append(b)
     ys,xs=np.nonzero(h[:-1,:-1]!=h[1:,:-1]); 
@@ -21,7 +20,7 @@ def trace(m):   # outlines of the shape between pixels, ink on the left
         P=np.array(L,float); K=9; w=np.hanning(K+2)[1:-1]; w/=w.sum(); 
         if len(P)>60: out.append(np.stack([np.convolve(np.r_[P[-(K//2):,i],P[:,i],P[:K//2,i]],w,'valid') for i in(0,1)],1)-2)
     return out
-def simp(P,t):   # fewer points, at most t away from the real line
+def simp(P,t):
     def dp(a,b):
         st=[(a,b)]; keep=set()
         while st:
@@ -34,7 +33,7 @@ def simp(P,t):   # fewer points, at most t away from the real line
 area=lambda P:.5*float(np.sum(P[:,0]*np.roll(P[:,1],-1)-np.roll(P[:,0],-1)*P[:,1]))
 def inside(p,P):
     x,y=p; a,b=P,np.roll(P,-1,0); c=(a[:,1]>y)!=(b[:,1]>y); return bool(np.sum(c&(x<(b[:,0]-a[:,0])*(y-a[:,1])/np.where(c,b[:,1]-a[:,1],1)+a[:,0]))%2)
-def ears(V,poly):   # triangles of a simple outline (positive area); V = all points, poly = indices
+def ears(V,poly):
     P=list(poly); T=[]; X=lambda a,b,c:(V[b][0]-V[a][0])*(V[c][1]-V[a][1])-(V[b][1]-V[a][1])*(V[c][0]-V[a][0])
     while len(P)>3:
         best=None
@@ -69,7 +68,7 @@ def build(tol):
             else: raise Exception('no bridge')
         T+=ears(V,poly)
     return L,V,T
-def flat(H,V):   # the flat map most points agree on
+def flat(H,V):
     b=None; g=np.random.default_rng(1)
     for _ in range(300):
         i=g.choice(len(H),3,replace=False)
@@ -88,12 +87,10 @@ def main():
     c0,c1=V.min(0),V.max(0); k=min((hi[0]-lo[0])/(c1-c0)[0],(hi[2]-lo[2])/(c1-c0)[1]); q=(V-(c0+c1)/2)*k; X=(lo[0]+hi[0])/2-q[:,0]; Z=(lo[2]+hi[2])/2+q[:,1]; print('size',(c1-c0)*k,'old',(hi-lo)[[0,2]])
     I=m.idx.astype(int); I0=I.copy(); wind=lambda t,p,nn:np.sign(np.sum(np.cross(p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]])*nn[t[:,0]],1).sum()); sgn=wind(I0.reshape(-1,3),P,N)
     pp=np.zeros_like(P); nn=np.zeros_like(N); 
-    # fronts and backs
     b=1660; f=[]
     for s,y in((1,y1),(-1,y0)):
         pp[b:b+n]=np.c_[X,np.full(n,y),Z]; nn[b:b+n]=(0,s,0); t=np.array(T)+b; t=t if wind(t,pp,nn)==sgn else t[:,::-1]; f.append(t); b+=n
     assert b<=3096; pp[b:]=pp[1660]; nn[b:]=nn[1660]
-    # sides: round corners are smooth, sharp ones get their own points
     a=0; side=[]
     for l in L:
         k0=len(l); q=np.c_[(lo[0]+hi[0])/2-(l[:,0]-(c0+c1)[0]/2)*k,(lo[2]+hi[2])/2+(l[:,1]-(c0+c1)[1]/2)*k]; e=np.roll(q,-1,0)-q; en=np.c_[e[:,1],-e[:,0]]; en/=np.hypot(*en.T)[:,None]+1e-12; mid=q[0]+e[0]/2; px=lambda p:((c0+c1)/2+[-(p[0]-(lo[0]+hi[0])/2)/k,(p[1]-(lo[2]+hi[2])/2)/k]); z=px(mid+en[0]*8*k); inn=0<=z[1]<W.STACK.shape[0] and 0<=z[0]<W.STACK.shape[1] and W.STACK[int(z[1]),int(z[0])]>.5
@@ -107,7 +104,6 @@ def main():
         for i in range(k0): j=(i+1)%k0; u,v=B_[i],A_[j]; side+=[(u,v,u+1),(v,v+1,u+1)]
     assert a<=1660,a; pp[a:1660]=pp[0]; nn[a:1660]=nn[0]; t=np.array(side); bad=np.sum(np.cross(pp[t[:,1]]-pp[t[:,0]],pp[t[:,2]]-pp[t[:,0]])*nn[t[:,0]],1)*sgn<0; t[bad]=t[bad][:,::-1]; f=np.concatenate(f)
     new=I.copy(); s0,s1=m.sub; new[:]=0; new[s0['first']:s0['first']+s0['count']]=0; assert t.size<=s0['count'] and f.size<=s1['count'],(t.size,f.size); new[s0['first']:s0['first']+t.size]=t.ravel(); new[s1['first']:s1['first']+s1['count']]=1660; new[s1['first']:s1['first']+f.size]=f.ravel(); print('used',a,b,t.size,f.size)
-    # texture places of the fronts follow the old flat map; the sides take the nearest old point
     for F in(U,U2):
         old=F.copy(); used=set(I0[s1['first']:s1['first']+s1['count']].tolist())
         for sg,o in((1,1660),(-1,1660+n)):
@@ -116,7 +112,6 @@ def main():
     G[1660:]=np.median(G[1660:],0); G[:1660]=np.c_[np.zeros((1660,1)),np.ones((1660,1)),np.zeros((1660,1)),np.ones((1660,1))]
     for c,v in((0,pp),(1,nn),(2,G),(4,U),(5,U2)): m.get(c)[:]=v
     m.idx[:]=new; m.save(A+'Mesh/RecRoomLogo.asset')
-    # the two copies: where the old points went, the new ones go too
     base=M(O+'RecRoomLogo.asset').get(0); H=np.c_[base,np.ones(len(base))]; w=M(O+'Combined Mesh (root_ scene)_reccenter1.asset'); Q=w.get(0); v0=44147; S,_,_,_=np.linalg.lstsq(H,Q[v0:v0+3096],rcond=None); assert np.abs(H@S-Q[v0:v0+3096]).max()<.001
     c=w.sub[41],w.sub[42]; assert [x['count'] for x in c]==[4194,4446] and ((w.idx[c[0]['first']:c[0]['first']+8640].astype(int)+c[0]['base']-v0)==I0).all(); o=Q.copy(); oi=w.idx.copy(); Rn=S[:3]/np.linalg.norm(S[:3],axis=1)[:,None]
     Q[v0:v0+3096]=np.c_[pp,np.ones(3096)]@S; w.get(1)[v0:v0+3096]=nn@Rn; w.idx[c[0]['first']:c[0]['first']+8640]=new+v0-c[0]['base']; w.save(A+'Mesh/Combined Mesh (root_ scene)_reccenter1.asset')
