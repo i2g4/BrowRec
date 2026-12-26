@@ -36,6 +36,9 @@ Unity runs out of memory in its last step. `full.ps1` lets it work until then, c
 ## The new name
 
 - `browface.py`, `browword.py` and `browroom.py` find the old logo in the pictures by its shape, clean it away and draw the BrowRec one in the same colors.
+- `tall.py` finds the logos that search misses: a little taller than wide, very small, or turned like the one on the Store bag. `browbag.py`, `browpistol.py`, `browball.py` and `browgun.py` repair the pictures it found. `browquad.py` does the turned and slanted ones, `browrest.py`, `browbump.py` and `browgift.py` the bump and shine maps, `browwindow.py` the castle window.
+- The letters RR (Rec Room) are BR now: `browbanner.py` for the mirrored letters on the castle banners, `browbr.py` and `browlux.py` for the fancy pattern. `findrr.py` looks for more of them.
+- `swaptex.py` puts changed pictures straight into a finished build, so Unity does not have to run again.
 - `brow3d.py` rebuilds the big 3D sign above the merch booth from the same drawing. `meshfile.py` reads and writes the 3D models. `brow3dlight.py` repairs its light.
 - `browtext.py` changes the written texts, and `Hooks.cs` the ones inside the code.
 - `browvoice.py` puts "BrowRec" into the voice lines.
