@@ -1,6 +1,6 @@
 # How BrowRec works
 
-These are the problems we ran into and how each one was solved. Folders below are inside `C:\RebornRec\port2018`.
+These are the problems we ran into and how each one was solved. `Convert.bat` does all of this by itself for the Dorm Room, in the folder `work`. The text below is about the workshop version for all rooms, with folders inside `C:\RebornRec\port2018`.
 
 ## Folders and programs you need
 

@@ -2,7 +2,7 @@ import sys, os, json, re, threading, webbrowser, datetime, urllib.parse as U
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = 8043 if '--test3' in sys.argv else 8042 if '--test2' in sys.argv else 8041 if '--test' in sys.argv else 8040; URL = f'http://localhost:{PORT}/'
 TEST = PORT != 8040; SAVE = os.path.join(HERE, f'test_save{PORT if PORT != 8041 else str()}.json' if TEST else 'save.json'); LOG = open(os.path.join(HERE, f'test{PORT if PORT != 8041 else str()}.log' if TEST else 'server.log'), 'w', buffering=1, encoding='utf8'); lock = threading.Lock()
-save = {'settings': {'Recroom.OOBE': '100'}, 'avatar': {'OutfitSelections': '', 'HairColor': '', 'SkinColor': '', 'FaceFeatures': ''}, 'name': 'Player'}
+save = {'settings': {'Recroom.OOBE': '100', 'USER_TRACKING': '63', 'FIRST_TIME_IN_FLAGS': '0'}, 'avatar': {'OutfitSelections': '', 'HairColor': '0e_jaaObREWTf1AorAZ95g', 'SkinColor': '6Ej5tAZxI0Ce9Rkvsz1rHA', 'FaceFeatures': '{"ver":3,"eyeId":"AjGMoJhEcEehacRZjUMuDg","eyePos":{"x":0.0,"y":0.0},"eyeScl":0.0,"mouthId":"FrZBRanXEEK29yKJ4jiMjg","mouthPos":{"x":0.0,"y":0.0},"mouthScl":0.0,"beardColorId":"0e_jaaObREWTf1AorAZ95g"}'}, 'name': 'Player'}
 if os.path.exists(SAVE): save.update(json.load(open(SAVE, encoding='utf8')))
 def keep():
     with lock:
@@ -23,6 +23,8 @@ def make_room(i, name, desc, place, most):
     g = dict(session, GameSessionId=i, PhotonRoomId=f'{name.lower()}-1', Name=name, RoomId=i, RoomSceneId=i, RoomSceneLocationId=place, MaxCapacity=most, IsFull=False); return r, g
 ROOMS = {'dormroom': (room, session), 'reccenter': make_room(2, 'RecCenter', 'A social hub to meet and mingle with friends new and old.', 'cbad71af-0831-44d8-b8ef-69edafa841f6', 12), 'goldentrophy': make_room(3, 'GoldenTrophy', 'The goblin king stole the Golden Trophy. Team up and get it back!', '91e16e35-f48f-4700-ab8a-a1b79e50e51b', 4),
     'discgolflake': make_room(4, 'DiscGolfLake', 'A leisurely stroll through the grass. Throw your disc into the goal. Sounds easy, right?', 'f6f7256c-e438-4299-b99e-d20bef8cf7e0', 4)}
+_only = os.path.join(HERE, 'public', 'Build', 'rooms.txt')
+if os.path.exists(_only): ROOMS = {k: v for k, v in ROOMS.items() if k in open(_only).read().split()}
 def find_room(path):
     k = path.rstrip('/').split('/')[-1].lower(); return next((r for n, (r, g) in ROOMS.items() if k in (n, str(r['Room']['RoomId']))), {})
 state = {'session': None}
@@ -30,6 +32,7 @@ def presence(): return {'PlayerId': 1, 'IsOnline': True, 'PlayerType': 1, 'GameS
 def join(b):
     by_id = next((n for n, (r, g) in ROOMS.items() if g['GameSessionId'] == b.get('GameSessionId')), 'dormroom')
     want = str(b.get('RoomName') or by_id).lower(); want = os.environ['START'] if TEST and want == 'dormroom' and os.environ.get('START') else want
+    if want not in ROOMS and os.path.exists(_only): return {'Result': 20, 'GameSession': None, 'RoomDetails': None}
     r, g = ROOMS.get(want, ROOMS['dormroom']); state['session'] = g; return {'Result': 0, 'GameSession': g, 'RoomDetails': r}
 def setting(b):
     for x in b if isinstance(b, list) else [b]:

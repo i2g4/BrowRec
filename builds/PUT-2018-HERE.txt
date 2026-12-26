@@ -1,0 +1,2 @@
+Unzip the December 2018 game here, as a folder named 2018.
+It is right when builds\2018\Recroom_Release_Data exists.

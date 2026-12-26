@@ -1,0 +1,80 @@
+[
+ {
+  "name": "unitypy-1.25.4-cp313-cp313-win_amd64.whl",
+  "url": "https://files.pythonhosted.org/packages/b1/8e/46e1051dc09be92eb08d358ea44f7fcf68091d8e8e863d0f749f12d523da/unitypy-1.25.4-cp313-cp313-win_amd64.whl",
+  "sha256": "4107c14c551d5978484b5d7852190bc1d9283eaab4b7657be8ad150c8facf711",
+  "to": "lib"
+ },
+ {
+  "name": "lz4-4.4.5-cp313-cp313-win_amd64.whl",
+  "url": "https://files.pythonhosted.org/packages/18/e0/f06028aea741bbecb2a7e9648f4643235279a770c7ffaf70bd4860c73661/lz4-4.4.5-cp313-cp313-win_amd64.whl",
+  "sha256": "da68497f78953017deb20edff0dba95641cc86e7423dfadf7c0264e1ac60dc22",
+  "to": "lib"
+ },
+ {
+  "name": "brotli-1.2.1-cp313-cp313-win_amd64.whl",
+  "url": "https://files.pythonhosted.org/packages/96/c2/0c7abb25013043d4bcf7dd768d343bf7dee6ce99ac8c172f7ee4aef1c772/brotli-1.2.1-cp313-cp313-win_amd64.whl",
+  "sha256": "e6c4fa55eab6b5684b33239597876a18a35ce1280b63ab960164032afbb8783f",
+  "to": "lib"
+ },
+ {
+  "name": "pillow-13.0.0-cp313-cp313-win_amd64.whl",
+  "url": "https://files.pythonhosted.org/packages/d7/ed/1b16fb66a37e1b9e41370b93b2c614c7da761a5b2a41dc333f7af4639962/pillow-13.0.0-cp313-cp313-win_amd64.whl",
+  "sha256": "9dda0788a9932776a75d8bcc020076edc308ce2508b51f6739a45e3158b3fc42",
+  "to": "lib"
+ },
+ {
+  "name": "texture2ddecoder-1.0.6-cp311-abi3-win_amd64.whl",
+  "url": "https://files.pythonhosted.org/packages/ac/f8/cbbefcb1b3435aea8ef1b3d65622c933f79ea7c70af4d4571f667277cc86/texture2ddecoder-1.0.6-cp311-abi3-win_amd64.whl",
+  "sha256": "1bad8209d9dfbfc7daf13ea2e545236ea2bbc1e423b2992b6e7563909975a47b",
+  "to": "lib"
+ },
+ {
+  "name": "etcpak-0.9.15-cp37-abi3-win_amd64.whl",
+  "url": "https://files.pythonhosted.org/packages/65/d5/6659ba74d4fec78a46dcf4ae6780c6fac34acf041c8e4d63bba709995a4d/etcpak-0.9.15-cp37-abi3-win_amd64.whl",
+  "sha256": "669d902eeb774bc6d4df226183c09c3d03c9fc0f47b4c0c20030fc2b39eec2f2",
+  "to": "lib"
+ },
+ {
+  "name": "astc_encoder_py-0.1.12-cp37-abi3-win_amd64.whl",
+  "url": "https://files.pythonhosted.org/packages/81/36/9c36fdcedc314f514298f602661518a1525bcb37d81c1197fc290bce8484/astc_encoder_py-0.1.12-cp37-abi3-win_amd64.whl",
+  "sha256": "a45d375fc6b0ff2cd3d772aab3eef19a6b7f3e067306e11fab37820ea9576121",
+  "to": "lib"
+ },
+ {
+  "name": "fmod_toolkit-0.1.3-cp38-abi3-win_amd64.whl",
+  "url": "https://files.pythonhosted.org/packages/4e/6b/608e1f9467fa54e370b9643d25d9be21e10cc1370cd4261f828a2c5e932a/fmod_toolkit-0.1.3-cp38-abi3-win_amd64.whl",
+  "sha256": "33256c13ab84deadc443c6fd428938827469b0df964261c314863b430239dee2",
+  "to": "lib"
+ },
+ {
+  "name": "fsspec-2026.9.0-py3-none-any.whl",
+  "url": "https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl",
+  "sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f",
+  "to": "lib"
+ },
+ {
+  "name": "attrs-26.1.0-py3-none-any.whl",
+  "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+  "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+  "to": "lib"
+ },
+ {
+  "name": "numpy-2.5.5-cp313-cp313-win_amd64.whl",
+  "url": "https://files.pythonhosted.org/packages/45/74/bb9161943fb65caf24e4bb04c788f5c7815e6cb78ac595e7f46781033c82/numpy-2.5.5-cp313-cp313-win_amd64.whl",
+  "sha256": "e0608d1585557b68dcb6a70a41654f7536567960afad79d91752d2863b242b68",
+  "to": "lib"
+ },
+ {
+  "name": "tpk_ar-0.2.4.tar.gz",
+  "url": "https://files.pythonhosted.org/packages/fa/02/654a73cbd323970b5c1551881968dbadec1d697984fff5fdd33b66764dfc/tpk_ar-0.2.4.tar.gz",
+  "sha256": "d64897e5a0bcddd58e8a7d4dd922f372da984a0f98bc3b460ec869aab906ee78",
+  "to": "lib"
+ },
+ {
+  "name": "AssetRipper_win_x64.zip",
+  "url": "https://github.com/AssetRipper/AssetRipper/releases/download/2.0.0/AssetRipper_win_x64.zip",
+  "sha256": "9a7ef0e7c5c3ea5b90b4e6d855e2d98d5f7ec8c3f9e26fccbc194c6a7b01baf7",
+  "to": "AssetRipper"
+ }
+]
