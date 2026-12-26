@@ -69,6 +69,14 @@ def build(tol):
             else: raise Exception('no bridge')
         T+=ears(V,poly)
     return L,V,T
+def flat(H,V):   # the flat map most points agree on
+    b=None; g=np.random.default_rng(1)
+    for _ in range(300):
+        i=g.choice(len(H),3,replace=False)
+        if abs(np.linalg.det(H[i]))<.2: continue
+        S=np.linalg.solve(H[i],V[i]); k=np.abs(H@S-V).max(1)<.003
+        if b is None or k.sum()>b.sum(): b=k
+    S,_,_,_=np.linalg.lstsq(H[b],V[b],rcond=None); assert b.mean()>.95,b.mean(); return S
 def main():
     tol=2.
     while True:
@@ -103,7 +111,7 @@ def main():
     for F in(U,U2):
         old=F.copy(); used=set(I0[s1['first']:s1['first']+s1['count']].tolist())
         for sg,o in((1,1660),(-1,1660+n)):
-            w=[i for i in used if N[i][1]*sg>.9]; H=np.c_[P[w][:,0],P[w][:,2],np.ones(len(w))]; S,_,_,_=np.linalg.lstsq(H,old[w],rcond=None); r=np.abs(H@S-old[w]).max(1); w=[i for i,z in zip(w,r) if z<np.median(r)*4+1e-3]; H=np.c_[P[w][:,0],P[w][:,2],np.ones(len(w))]; S,_,_,_=np.linalg.lstsq(H,old[w],rcond=None); F[o:o+n]=np.c_[pp[o:o+n][:,0],pp[o:o+n][:,2],np.ones(n)]@S
+            w=[i for i in used if N[i][1]*sg>.9]; H=np.c_[P[w][:,0],P[w][:,2],np.ones(len(w))]; S=flat(H,old[w]); F[o:o+n]=np.c_[pp[o:o+n][:,0],pp[o:o+n][:,2],np.ones(n)]@S
         F[b:]=F[1660]; D=((pp[:a,None,:]-P[None,:1660,:])**2).sum(2)+.3*((nn[:a,None,:]-N[None,:1660,:])**2).sum(2); F[:a]=old[D.argmin(1)]; F[a:1660]=F[0]
     G[1660:]=np.median(G[1660:],0); G[:1660]=np.c_[np.zeros((1660,1)),np.ones((1660,1)),np.zeros((1660,1)),np.ones((1660,1))]
     for c,v in((0,pp),(1,nn),(2,G),(4,U),(5,U2)): m.get(c)[:]=v

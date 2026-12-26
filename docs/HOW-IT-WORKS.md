@@ -36,7 +36,7 @@ Unity runs out of memory in its last step. `full.ps1` lets it work until then, c
 ## The new name
 
 - `browface.py`, `browword.py` and `browroom.py` find the old logo in the pictures by its shape, clean it away and draw the BrowRec one in the same colors.
-- `brow3d.py` rebuilds the big 3D sign above the merch booth from the same drawing. `meshfile.py` reads and writes the 3D models.
+- `brow3d.py` rebuilds the big 3D sign above the merch booth from the same drawing. `meshfile.py` reads and writes the 3D models. `brow3dlight.py` repairs its light.
 - `browtext.py` changes the written texts, and `Hooks.cs` the ones inside the code.
 - `browvoice.py` puts "BrowRec" into the voice lines.
 - Room names like Rec Center stay the same.
