@@ -14,7 +14,7 @@ You need a Windows PC with **16 GB of memory** and about **15 GB of free space**
 2. Download BrowRec: green **Code** button, then **Download ZIP**. Unzip it somewhere short, like `C:\BrowRec`.
 3. Unzip the game into the folder `builds\2018`. It is right when `builds\2018\Recroom_Release_Data` exists.
 4. Install **Unity 2018.1.5f1** with **WebGL Build Support** from [Unity's archive](https://unity.com/releases/editor/archive). Open it once, sign in with a free account, and close it.
-5. Double-click **`Convert.bat`**. The first time it also gets the free tools it needs from their official pages. It took about 35 minutes on a PC with an i5-14400F.
+5. Double-click **`Convert.bat`**. The first time it also gets the free tools it needs from their official pages. It took 35 to 55 minutes on a PC with an i5-14400F.
 6. Double-click **`Play.bat`** to play alone. The game opens in your browser at http://localhost:8040.
 
 ## Play with others

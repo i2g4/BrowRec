@@ -395,6 +395,29 @@ public static class PortFall {
     for (int i = 0; i < n; i++) if (hits[i].rigidbody == null || hits[i].rigidbody.isKinematic) return true; return false;
   }
 }
+public static class PortPush {
+  static readonly Collider[] found = new Collider[64]; static readonly RaycastHit[] hits = new RaycastHit[40]; static float said = -99;
+  public static bool Out(Vector3 a, Vector3 b, float r, int mask, RecRoom.Core.DDHHDPMOEDI.NHNPDKLBEJE ok, out Vector3 push) {
+    push = Vector3.zero; int n = RecRoom.Core.DDHHDPMOEDI.MKBHOIMMJBA(a, b, r, mask, ok, found); if (n <= 0) return false;
+    float h = 0; var q = Quaternion.identity; Vector3 c = a, v = b - a;
+    if (v.sqrMagnitude > .001f) { h = v.magnitude; v /= h; q = Quaternion.LookRotation(Vector3.forward, v); c = a + v * (h / 2); }
+    if (!RecRoom.Core.DDHHDPMOEDI.HAEHAMOHNGN(c, q, r, h + 2 * r, n, found, out push)) return false;
+    if (push.magnitude < .1f || Clear(a, b, c, push, mask, ok, n)) return true;
+    Vector3 was = push, side = Vector3.ProjectOnPlane(push, Vector3.up); side = side.sqrMagnitude < .0001f ? Vector3.forward : side.normalized; push = Vector3.zero;
+    for (float m = .25f; m <= 4 && push == Vector3.zero; m += .25f) for (int i = 0; i < 9; i++) {
+      Vector3 t = (i == 8 ? Vector3.up : Quaternion.Euler(0, 45 * i, 0) * side) * m;
+      if (Clear(a, b, c, t, mask, ok, n) && !RecRoom.Core.DDHHDPMOEDI.NFLJFIFJPJO(a + t, b + t, r, mask, ok)) { push = t; break; }
+    }
+    if (Time.time - said > 2) { said = Time.time; Debug.Log("PORT kept behind the wall: push was " + was + ", now " + push); }
+    return true;
+  }
+  static bool Clear(Vector3 a, Vector3 b, Vector3 c, Vector3 push, int mask, RecRoom.Core.DDHHDPMOEDI.NHNPDKLBEJE ok, int n) { return Free(a, push, mask, ok, n) && Free(b, push, mask, ok, n) && Free(c, push, mask, ok, n); }
+  static bool Free(Vector3 from, Vector3 push, int mask, RecRoom.Core.DDHHDPMOEDI.NHNPDKLBEJE ok, int n) {
+    int k = Physics.RaycastNonAlloc(from, push.normalized, hits, push.magnitude, mask, QueryTriggerInteraction.Ignore);
+    for (int i = 0; i < k; i++) { var x = hits[i].collider; if (ok != null && !ok(x)) continue; var rb = x.attachedRigidbody; if (rb == null) return false; if (rb.isKinematic && Array.IndexOf(found, x, 0, n) < 0) return false; }
+    return true;
+  }
+}
 public class PortSelfie : MonoBehaviour {
   readonly List<Renderer> off = new List<Renderer>();
   public static void Open(AGUI.StackedUI.Dialog.UISelfieDialog d) { if (d.selfieCamera.GetComponent<PortSelfie>() == null) d.selfieCamera.gameObject.AddComponent<PortSelfie>(); }
