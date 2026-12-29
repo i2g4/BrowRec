@@ -3,7 +3,10 @@ sys.stdout.reconfigure(encoding='utf8', errors='replace', line_buffering=True)
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); WORK = os.path.join(ROOT, 'work'); TOOLS = os.path.join(ROOT, 'tools')
 PROJECT = os.path.join(WORK, 'project', 'ExportedProject'); LINK = os.path.join(WORK, 'link'); GDATA = os.path.join(WORK, 'game', 'Recroom_Release_Data')
 sys.path.insert(0, os.path.join(TOOLS, 'lib')); sys.path.insert(1, HERE)
-class Stop(Exception): pass
+AGAIN = os.environ.get('BROWREC_START') or 'Convert.bat'
+class Stop(Exception):
+    def __str__(s): return super().__str__().replace('Convert.bat', AGAIN)
+def signed_in(): return any(os.path.exists(os.path.join(os.environ.get('ProgramData', r'C:\ProgramData'), 'Unity', x)) for x in ('Unity_lic.ulf', 'Unity_v2018.x.ulf'))
 def unity():
     note = os.path.join(ROOT, 'unity.txt'); L = [open(note, encoding='utf-8-sig').read().strip().strip('"')] if os.path.exists(note) else []
     pf = [os.environ.get('ProgramFiles', r'C:\Program Files'), r'C:\Program Files', 'D:\\', 'C:\\']

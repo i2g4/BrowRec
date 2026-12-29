@@ -6,22 +6,35 @@ The December 2018 version of Rec Room, running in a web browser, on your own com
 
 **The game itself is not in here.** This project only has the tools and fixes we wrote. You need your own copy of the old game to use them. Please don't ask for game files, and don't upload any here.
 
-## Set it up
+## The easy way
 
-You need a Windows PC with **16 GB of memory** and about **15 GB of free space**. Right now this makes the **Dorm Room** and the **Rec Center**, with the BrowRec name, logo and voice lines. The other rooms come later.
+1. Get your own copy of the Rec Room build of **6 December 2018**. Other builds don't work.
+2. Download **`BrowRec-Tester.zip`** from the [newest release](https://github.com/i2g4/BrowRec/releases/latest).
+3. Right-click it, choose **Extract All**, and pick a short folder, like `C:\BrowRec`.
+4. Double-click **`Start BrowRec.bat`** and do what the window says.
+
+It looks for your game copy, checks your PC, helps you get the right Unity, and turns the game into a web page. That takes 35 to 60 minutes on a fast PC, but only once. After that, the same file starts the game.
+
+You need Windows 10 or 11, **16 GB of memory** and **15 GB of free space**.
+
+## Set it up yourself
+
+This does the same thing step by step.
+
+Right now this makes the **Dorm Room** and the **Rec Center**, with the BrowRec name, logo and voice lines. The other rooms come later.
 
 1. Get your own copy of the Rec Room build of **6 December 2018**. Other builds don't work.
 2. Download BrowRec: green **Code** button, then **Download ZIP**. Unzip it somewhere short, like `C:\BrowRec`.
 3. Unzip the game into the folder `builds\2018`. It is right when `builds\2018\Recroom_Release_Data` exists.
 4. Install **Unity 2018.1.5f1** with **WebGL Build Support** from [Unity's archive](https://unity.com/releases/editor/archive). Open it once, sign in with a free account, and close it.
-5. Double-click **`Convert.bat`**. The first time it also gets the free tools it needs from their official pages. It took 35 to 55 minutes on a PC with an i5-14400F.
+5. Double-click **`Convert.bat`**. The first time it also gets the free tools it needs from their official pages. It took 35 to 60 minutes on a PC with an i5-14400F.
 6. Double-click **`Play.bat`** to play alone. The game opens in your browser at http://localhost:8040.
 
 ## Play with others
 
 This is a small test, so you need a code. You get one on the BrowRec Discord.
 
-1. Double-click **`Play Online.bat`**. A page opens at http://localhost:8081.
+1. Double-click **`Start BrowRec.bat`** and choose 1, or use **`Play Online.bat`**. A page opens at http://localhost:8081.
 2. Type your code and pick an @ name. Don't use your real name.
 3. The page shows a number. Send it on Discord to the person who gave you the code. They let you in when it matches.
 

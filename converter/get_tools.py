@@ -5,7 +5,7 @@ todo = [x for x in L if x['sha256'] not in have]
 if todo: print(f'\n  Getting {len(todo)} free tools (once)')
 for x in todo:
     try: b = urllib.request.urlopen(urllib.request.Request(x['url'], headers={'User-Agent': 'python-urllib'}), timeout=60).read()
-    except Exception as e: sys.exit(f"\n  STOPPED\n  Could not download {x['name']}: {e}\n  Check your internet connection and start Convert.bat again.\n")
+    except Exception as e: sys.exit(f"\n  STOPPED\n  Could not download {x['name']}: {e}\n  Check your internet connection and start {os.environ.get('BROWREC_START') or 'Convert.bat'} again.\n")
     if hashlib.sha256(b).hexdigest() != x['sha256']: sys.exit(f"\n  STOPPED\n  {x['name']} is not the file it should be, so it was not used.\n")
     d = os.path.join(T, x['to']); os.makedirs(d, exist_ok=True)
     if x['name'].endswith('.tar.gz'):

@@ -29,7 +29,7 @@ def check():
     print('      game: right build,', len(want), 'files checked'); u = unity(); print('      Unity:', u); f, t = ram(); g = shutil.disk_usage(ROOT).free / 1e9; print(f'      memory {t:.0f} GB ({f:.0f} GB free), disk {g:.0f} GB free')
     if t < 15: raise Stop('This PC has less than 16 GB of memory. That is not enough for the last step.')
     if g < 12 and 'build' not in done: raise Stop('Please free up some disk space first: 12 GB is needed.')
-    if not any(os.path.exists(os.path.join(os.environ.get('ProgramData', r'C:\ProgramData'), 'Unity', x)) for x in ('Unity_lic.ulf', 'Unity_v2018.x.ulf')): raise Stop('Unity is not signed in yet. Open Unity 2018.1.5f1 once, sign in with a free account (Personal), then close it.')
+    if not signed_in(): raise Stop('Unity is not signed in yet. Open Unity 2018.1.5f1 once, sign in with a free account (Personal), then close it.')
     o = os.path.join(WORK, 'game')
     for n, s, h in want:
         q = os.path.join(o, n)
@@ -119,8 +119,8 @@ def main():
     for i, (n, text, f, always) in enumerate(STEPS, 1):
         if n in done and not always: print(f'  [{i}/{len(STEPS)}] {text}: already done'); continue
         print(f'  [{i}/{len(STEPS)}] {text}'); t = time.time(); f(); [done.pop(q[0], None) for q in STEPS[i:] if not always]; done[n] = round(time.time() - t); json.dump(done, open(DONE, 'w'))
-    print(f'\n  Done in {(time.time() - t0) / 60:.0f} minutes. Double-click Play.bat to play alone, or Play Online.bat to play with others!\n')
+    print(f'\n  Done in {(time.time() - t0) / 60:.0f} minutes.' + ('' if AGAIN != 'Convert.bat' else ' Double-click Play.bat to play alone, or Play Online.bat to play with others!') + '\n')
 if __name__ == '__main__':
     try: main()
     except Stop as e: print(f'\n  STOPPED\n  ' + str(e).replace('\n', '\n  ') + '\n'); sys.exit(1)
-    except KeyboardInterrupt: print('\n  Stopped. Start Convert.bat again to go on.\n'); sys.exit(1)
+    except KeyboardInterrupt: print('\n  Stopped. Start ' + AGAIN + ' again to go on.\n'); sys.exit(1)
