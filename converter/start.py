@@ -63,7 +63,7 @@ def game():
         say(f'Found it: {x[1]}')
         if yes('Use this one?'): return bring(*x)
     if any(x[3] for x in F): say('I found Rec Room, but another build: ' + next(x[1] for x in F if x[3]))
-    say('\nBrowRec needs your own copy of the Rec Room build of 6 December 2018.\nBrowRec does not come with the game, and it cannot download it.')
+    say('\nBrowRec needs your own copy of the Rec Room build of 6 December 2018.\nIts exact name is 2018-12-07T02-26-17Z.\nBrowRec does not come with the game, and it cannot download it.')
     while True:
         p = ask('Drag the game folder or ZIP into this window and press Enter:').strip('"').strip()
         if not p: continue

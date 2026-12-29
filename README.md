@@ -8,7 +8,7 @@ The December 2018 version of Rec Room, running in a web browser, on your own com
 
 ## The easy way
 
-1. Get your own copy of the Rec Room build of **6 December 2018**. Other builds don't work.
+1. Get your own copy of the Rec Room build of **6 December 2018**. Its exact name is `2018-12-07T02-26-17Z`. Other builds don't work.
 2. Download **`BrowRec-Tester.zip`** from the [newest release](https://github.com/i2g4/BrowRec/releases/latest).
 3. Right-click it, choose **Extract All**, and pick a short folder, like `C:\BrowRec`.
 4. Double-click **`Start BrowRec.bat`** and do what the window says.
@@ -23,7 +23,7 @@ This does the same thing step by step.
 
 Right now this makes the **Dorm Room** and the **Rec Center**, with the BrowRec name, logo and voice lines. The other rooms come later.
 
-1. Get your own copy of the Rec Room build of **6 December 2018**. Other builds don't work.
+1. Get your own copy of the Rec Room build of **6 December 2018**. Its exact name is `2018-12-07T02-26-17Z`. Other builds don't work.
 2. Download BrowRec: green **Code** button, then **Download ZIP**. Unzip it somewhere short, like `C:\BrowRec`.
 3. Unzip the game into the folder `builds\2018`. It is right when `builds\2018\Recroom_Release_Data` exists.
 4. Install **Unity 2018.1.5f1** with **WebGL Build Support** from [Unity's archive](https://unity.com/releases/editor/archive). Open it once, sign in with a free account, and close it.
