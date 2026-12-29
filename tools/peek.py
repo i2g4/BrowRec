@@ -28,4 +28,5 @@ js='''(()=>{const F=%s,M=()=>window.game.Module,T=()=>M().wasmTable||M().asmLibr
 window.P={F,call(n,...a){const[s,i,k]=F[n];return M()['dynCall_'+s](i-k[1],...a)},v3(n,...a){const m=M(),p=P.buf||(P.buf=m._malloc?m._malloc(64):m.asm._malloc(64));P.call(n,p,...a);return [0,1,2].map(i=>+m.HEAPF32[(p>>2)+i].toFixed(3))},
 str(s){const m=M(),p=m._malloc(s.length+1);for(let i=0;i<s.length;i++)m.HEAPU8[p+i]=s.charCodeAt(i);m.HEAPU8[p+s.length]=0;return P.call('il2cpp_string_new',p)},
 hook(n,f){const t=T(),i=F[n][1],o=t.get(i),k=F[n][0].length-1;const by=[0,97,115,109,1,0,0,0,1,4+k,1,96,k,...[...F[n][0].slice(1)].map(c=>c=="f"?125:c=="d"?124:127),0,2,7,1,1,101,1,102,0,0,7,5,1,1,102,0,0];const w=new WebAssembly.Instance(new WebAssembly.Module(new Uint8Array(by)),{e:{f:(...a)=>{try{f(...a)}catch(e){P.err=String(e)}return o(...a)}}});t.set(i,w.exports.f)},self:{}};return 'peek ready '+!!T()})()'''%json.dumps(out)
-open(r+('link/live_old.js' if '-old' in sys.argv else 'link/live.js'),'w').write(js.replace('\n',' '))
+import os
+open(os.environ.get('OUT') or r+('link/live_old.js' if '-old' in sys.argv else 'link/live.js'),'w').write(js.replace('\n',' '))

@@ -11,4 +11,4 @@ public static class ReflDecode {
       Debug.Log("PORT refl " + Path.GetFileName(f) + " used " + at + " of " + b.Length); ok++; }
     Debug.Log("PORT refl done " + ok); } }
 
-public static class PortDorm { public static void Light() { Port.Import(); ReflDecode.Run(); PortBake.Bake(); } }
+public static class PortDorm { public static void Light() { Port.Import(); ReflDecode.Run(); PortBake.Bake(); PortBake.RecCenter(); PortCeil.Run(); } }

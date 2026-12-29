@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Codes and players - BrowRec</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width">
+<style>
+body{margin:0 auto;max-width:760px;padding:24px 16px 64px;background:#15181d;color:#eee;font:16px/1.5 system-ui,sans-serif}img{width:220px;display:block}h1{font-size:28px;margin:16px 0 8px}h2{font-size:20px;margin:32px 0 8px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid #333a45}li>div{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}.small{color:#aab3c0;font-size:15px}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}form label{flex:1 1 240px;font-weight:600}input{font:600 18px system-ui,sans-serif;box-sizing:border-box;width:100%;margin-top:4px;padding:10px 12px;border:2px solid #454d5a;border-radius:8px;background:#fff;color:#15181d}input:focus{outline:3px solid #ff8a3d;outline-offset:1px}
+button{font:600 16px system-ui,sans-serif;color:#eee;background:#333a45;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}button:hover{background:#454d5a}button.go{color:#15181d;background:#ff8a3d}button.go:hover{background:#ffa05f}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.num{font:700 40px/1 system-ui,sans-serif;letter-spacing:.1em;color:#ff8a3d}#new{margin-top:16px;padding:16px;background:#232830;border-radius:8px}#new b{display:block;font-size:24px;letter-spacing:.04em;overflow-wrap:anywhere}#warn li,.near{color:#ffb3a6}.on{color:#7ddc8b}[hidden]{display:none!important}
+</style></head><body>
+<img src="logo.svg" alt="BrowRec"><h1>Codes and players</h1><div id="msg" role="alert"></div>
+<form id="make"><label>Who is the code for?<input id="who" maxlength="40" placeholder="Their Discord name" autocomplete="off" required></label><button class="go">Make a code</button></form>
+<div id="new" role="status" hidden><span id="newfor"></span><b id="newcode"></b><button id="copy">Copy</button> <span class="small">It works once, for 2 days. You only see it now.</span></div>
+<section id="Swaiting" hidden><h2>Waiting to get in</h2><div class="small">Ask them for their number on Discord. Only let them in when it is the same.</div><ul id="waiting"></ul></section>
+<section id="Swarnings" hidden><h2>Warnings</h2><ul id="warn"></ul></section>
+<section id="Scodes" hidden><h2>Codes nobody used yet</h2><ul id="codes"></ul></section>
+<h2>Players</h2><ul id="players"></ul>
+<script>
+const $=i=>document.getElementById(i), el=(t,c,x)=>{const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e};
+const post=async(p,d)=>{ $('msg').textContent=''; try{ const r=await (await fetch('/admin/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})).json(); if(!r.ok)$('msg').textContent='That did not work.'; load(true); return r }catch(e){ $('msg').textContent='The server did not answer.'; return {} } };
+const btn=(t,f,c)=>{const b=el('button',c,t); b.type='button'; b.onclick=f; return b};
+const twice=(t,sure,f)=>{let on=0; const b=btn(t,()=>{ if(on){f();return} on=1; hold=Date.now()+5000; b.textContent=sure; setTimeout(()=>{on=0;b.textContent=t},5000) }); return b};
+const fresh=(who,r)=>{ if(!r.code)return; $('newfor').textContent='Code for '+who+':'; $('newcode').textContent=r.code; $('new').hidden=false; $('copy').textContent='Copy' };
+let last='', hold=0;
+async function load(now){ let d; try{ const r=await fetch('/admin/page',{cache:'no-store'}); if(!r.ok)throw 0; d=await r.json(); if($('msg').dataset.off){$('msg').textContent='';delete $('msg').dataset.off} }catch(e){ $('msg').textContent='The server is off.'; $('msg').dataset.off=1; return }
+  const t=JSON.stringify(d); if(t===last||(!now&&Date.now()<hold))return; last=t; document.title=(d.waiting.length?'('+d.waiting.length+') ':'')+'Codes and players - BrowRec';
+  const fill=(id,L,f,sec)=>{ $(id).replaceChildren(...L.map(f)); if(sec)$(sec).hidden=!L.length };
+  const row=(a,b,...x)=>{const l=el('li'),v=el('div'); v.append(el('div','',a)); if(b)v.append(b.nodeType?b:el('div','small',b)); l.append(v,...x); return l};
+  const near=w=>{const v=el('div'); v.append(el('div','small','Code for: '+w.who)); if(w.near.length)v.append(el('div','near','Same internet as a blocked player: @'+w.near.join(', @'))); return v};
+  fill('waiting',d.waiting,w=>row('@'+w.name+(w.new?'':' (new PC)'),near(w),el('span','num',w.number),btn('Let in',()=>post('decide',{id:w.id,yes:true}),'go'),btn('No',()=>post('decide',{id:w.id,yes:false}))),'Swaiting');
+  fill('warn',d.warnings,w=>row(w.text,new Date(w.at*1000).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true})),'Swarnings');
+  fill('codes',d.codes,c=>row(c.who,'Works for '+c.hours+' more hour'+(c.hours===1?'':'s'),twice('Cancel code','Sure?',()=>post('stop',{id:c.id}))),'Scodes');
+  fill('players',d.players,p=>{ const s=el('div','small',p.state==='banned'?'Blocked':p.online?'Online':'Offline'); if(p.online&&p.state==='in')s.classList.add('on'); if(p.id===1)return row('@'+p.name+' (you)',s);
+    return row('@'+p.name+'  ·  '+p.who,s,...(p.state==='banned'?[btn('Unblock',()=>post('ban',{id:p.id,on:false}))]:[btn('Code for a new PC',async()=>fresh('@'+p.name,await post('code',{who:p.who,id:p.id}))),twice('Block','Sure?',()=>post('ban',{id:p.id,on:true}))])) }); }
+$('make').onsubmit=async e=>{ e.preventDefault(); const w=$('who').value.trim(); if(!w)return; const r=await post('code',{who:w}); fresh(w,r); if(r.ok)$('who').value='' };
+$('copy').onclick=async()=>{ try{ await navigator.clipboard.writeText($('newcode').textContent); $('copy').textContent='Copied' }catch(e){ const r=document.createRange(); r.selectNodeContents($('newcode')); getSelection().removeAllRanges(); getSelection().addRange(r) } };
+load(); setInterval(load,3000);
+</script></body></html>

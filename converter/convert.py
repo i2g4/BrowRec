@@ -66,6 +66,8 @@ def prepare():
     if os.path.exists(begun): print('      the last try stopped halfway, so the game is unpacked again'); unpack(); wipe(os.path.join(WORK, 'unused'))
     open(begun, 'w').close()
     import prepare as P; P.run()
+def rename():
+    import rename as N; N.run()
 def code(): ps('code\\patch.ps1', Game=GDATA, Unity=unity(), Project=PROJECT, Work=WORK)
 def run_unity(method, log, what, *more, until=None):
     e = dict(os.environ, EMCC_CORES='3'); lg = os.path.join(WORK, log)
@@ -108,16 +110,16 @@ def finish():
     for s in ('light.py', 'pack.py'):
         p = subprocess.run([sys.executable, '-W', 'ignore', '-I', os.path.join(HERE, s)], capture_output=True, text=True, encoding='utf8', errors='replace'); open(os.path.join(WORK, s[:-3] + '.txt'), 'w', encoding='utf8').write(p.stdout + p.stderr)
         if p.returncode: raise Stop(f'The last step failed ({s}):\n' + p.stderr[-1500:])
-STEPS = [('check', 'Checking the game, Unity and this PC', check, 1), ('unpack', 'Unpacking the game', unpack, 0), ('prepare', 'Preparing the project', prepare, 0), ('code', 'Changing the code so it works in a browser', code, 0), ('light', 'Baking the light (Unity)', light, 0), ('build', 'Building the game (Unity)', build, 0), ('link', 'Making the web code', link, 0), ('finish', 'Finishing touches', finish, 0)]
+STEPS = [('check', 'Checking the game, Unity and this PC', check, 1), ('unpack', 'Unpacking the game', unpack, 0), ('prepare', 'Preparing the project', prepare, 0), ('rename', 'Changing the name and logo to BrowRec', rename, 0), ('code', 'Changing the code so it works in a browser', code, 0), ('light', 'Baking the light (Unity)', light, 0), ('build', 'Building the game (Unity)', build, 0), ('link', 'Making the web code', link, 0), ('finish', 'Finishing touches', finish, 0)]
 def main():
     os.makedirs(WORK, exist_ok=True); t0 = time.time(); redo = sys.argv[1] if len(sys.argv) > 1 else None
     if redo:
         for n in [s[0] for s in STEPS][[s[0] for s in STEPS].index(redo):]: done.pop(n, None)
-    print('\n  BrowRec converter: Dorm Room\n')
+    print('\n  BrowRec converter: Dorm Room, Rec Center and playing with others\n')
     for i, (n, text, f, always) in enumerate(STEPS, 1):
         if n in done and not always: print(f'  [{i}/{len(STEPS)}] {text}: already done'); continue
-        print(f'  [{i}/{len(STEPS)}] {text}'); t = time.time(); f(); done[n] = round(time.time() - t); json.dump(done, open(DONE, 'w'))
-    print(f'\n  Done in {(time.time() - t0) / 60:.0f} minutes. Double-click Play.bat to play!\n')
+        print(f'  [{i}/{len(STEPS)}] {text}'); t = time.time(); f(); [done.pop(q[0], None) for q in STEPS[i:] if not always]; done[n] = round(time.time() - t); json.dump(done, open(DONE, 'w'))
+    print(f'\n  Done in {(time.time() - t0) / 60:.0f} minutes. Double-click Play.bat to play alone, or Play Online.bat to play with others!\n')
 if __name__ == '__main__':
     try: main()
     except Stop as e: print(f'\n  STOPPED\n  ' + str(e).replace('\n', '\n  ') + '\n'); sys.exit(1)

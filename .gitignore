@@ -38,3 +38,6 @@ __pycache__/
 __pycache__/
 /site/save.json
 /site/photos/
+key.txt
+*.new
+*key*.txt

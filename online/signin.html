@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>BrowRec</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width">
+<style>
+body{margin:0;min-height:100vh;box-sizing:border-box;padding:24px 16px;background:#15181d;color:#eee;font:16px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
+img{width:min(360px,80vw)}form,.box{width:min(360px,100%);display:flex;flex-direction:column;gap:12px;text-align:left}label{font-weight:600}
+input{font:600 20px system-ui,sans-serif;box-sizing:border-box;width:100%;margin-top:4px;padding:12px;border:2px solid #454d5a;border-radius:8px;background:#fff;color:#15181d}input:focus{outline:3px solid #ff8a3d;outline-offset:1px}
+button{font:600 20px system-ui,sans-serif;color:#15181d;background:#ff8a3d;border:0;border-radius:12px;padding:14px;cursor:pointer}button:hover{background:#ffa05f}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.5;cursor:default}
+#why{color:#ffb3a6;min-height:1.5em}#num{font:700 72px/1 system-ui,sans-serif;letter-spacing:.12em;text-align:center;color:#ff8a3d;margin:4px 0}.small{color:#aab3c0;font-size:15px}[hidden]{display:none!important}
+</style></head><body>
+<img src="logo.svg" alt="BrowRec">
+<form id="join" hidden><label>Your code<input id="code" autocomplete="off" spellcheck="false" placeholder="BROW-XXXX-XXXX-XXXX" maxlength="30" required></label>
+<label>Your @ name<input id="name" autocomplete="off" spellcheck="false" maxlength="20" placeholder="No real names"></label>
+<div id="why" role="alert"></div><button>Join</button><div class="small">You get a code on the BrowRec Discord. It only works for you, so don't share it.</div></form>
+<div class="box" id="wait" hidden><div>Almost in! Your number is</div><div id="num"></div><div>Send this number to the person who gave you the code, on Discord. They let you in when it matches.</div><div class="small" role="status">This page opens the game by itself.</div></div>
+<div class="box" id="shut" hidden><div role="status" id="shutmsg"></div></div>
+<script>
+const $=i=>document.getElementById(i), show=k=>{for(const x of ['join','wait','shut'])$(x).hidden=x!==k}; let was='';
+async function look(){ let c=0,d={}; try{const r=await fetch('/account/me',{cache:'no-store'}); c=r.status; d=await r.json()}catch(e){}
+  if(d.state==='in')return location.replace(location.pathname);
+  if(d.state==='waiting'){ was='wait'; $('num').textContent=d.number; show('wait') }
+  else if(d.state==='banned'){ $('shutmsg').textContent='This account is blocked.'; show('shut') }
+  else if(c===401){ if($('join').hidden){ show('join'); if(was)$('why').textContent='You were not let in. Ask for a new code.'; was=''; $('code').focus() } }
+  else { $('shutmsg').textContent='The BrowRec server is off right now. This page keeps trying.'; if($('join').hidden)show('shut') }
+  setTimeout(look,3000) }
+$('join').onsubmit=async e=>{ e.preventDefault(); const b=$('join').querySelector('button'); b.disabled=true; $('why').textContent='';
+  let d; try{ d=await (await fetch('/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('code').value,name:$('name').value})})).json() }catch(e){ d={ok:false,why:'That did not work. Try again.'} }
+  b.disabled=false; if(!d.ok){ $('why').textContent=d.why; if(d.name)$('name').focus(); return } $('join').hidden=true; };
+look();
+</script></body></html>

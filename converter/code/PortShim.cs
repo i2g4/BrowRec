@@ -1,8 +1,8 @@
-using System; using System.Linq; using System.Collections; using System.Collections.Generic; using System.IO; using System.Text; using System.Threading;
+using System; using System.Linq; using System.Collections; using System.Collections.Generic; using System.IO; using System.Text; using System.Threading; using System.Runtime.InteropServices;
 using UnityEngine; using UnityEngine.Networking; using BestHTTP;
 public class PortRunner : MonoBehaviour {
   static PortRunner _i; public static PortRunner I { get { if (_i == null) { var g = new GameObject("[Port]"); DontDestroyOnLoad(g); _i = g.AddComponent<PortRunner>(); } return _i; } }
-  void Update() { PortView.Tick(); PortCam.Tick(); PortSandbox.Tick(); }
+  void Update() { PortSocket.Tick(); PortLive.Tick(); PortView.Tick(); PortCam.Tick(); PortSandbox.Tick(); PortOwner.Tick(); PortQuiet.Tick(); PortFall.Tick(); }
 }
 public static class PortShim {
   static string Base { get { var u = Application.absoluteURL; if (string.IsNullOrEmpty(u) || !u.StartsWith("http")) return "http://localhost:8040"; var x = new Uri(u); return x.Scheme + "://" + x.Authority; } }
@@ -74,10 +74,10 @@ public static class PortBoot {
   public static bool Pen() { return PenAnywhere || SessionManager.InDormRoom; }
   public static string Arg(string k) { return k == "+profile:" ? "Player" : null; }
   public static void Platform(PlatformManagerBootstrapper b) { Debug.Log("PORT creating web platform"); if (SingletonMonoBehaviour<PlatformManager>.Instance != null) { UnityEngine.Object.Destroy(b.gameObject); return; } var g = new GameObject("[WebPlatform]"); g.transform.parent = b.transform; g.AddComponent<WebPlatformManager>(); UnityEngine.Object.Destroy(b); }
-  public static IEnumerator Ping(PUNNetworkManager m) { DAHGDBPKKAJ.ICADPMIKDBH.EJGPDHMNPLF = new List<GDMIMKMKNLA>(); yield break; }
+  public static IEnumerator Ping(PUNNetworkManager m) { PortNet.Setup(); DAHGDBPKKAJ.ICADPMIKDBH.EJGPDHMNPLF = new List<GDMIMKMKNLA>(); yield break; }
   public static RecRoom.Async.PGOBKPNKFNI Notifications() {
     RecNet.FPDNMOJKNLL.DCDCKMGOMND(new Dictionary<string, object> { { "PlayerId", RecNet.EILONPGCMFP.FGJCMFMOIPE }, { "IsOnline", true }, { "PlayerType", 1L }, { "GameSession", null } });
-    Debug.Log("PORT presence set: " + (RecNet.FPDNMOJKNLL.KKHIKPEFJOA(RecNet.EILONPGCMFP.FGJCMFMOIPE) != null)); return new RecRoom.Async.HIEMIOCHMNH(); }
+    Debug.Log("PORT presence set: " + (RecNet.FPDNMOJKNLL.KKHIKPEFJOA(RecNet.EILONPGCMFP.FGJCMFMOIPE) != null)); PortLive.Start(); return new RecRoom.Async.HIEMIOCHMNH(); }
 }
 public static class PortStub { static HashSet<int> seen = new HashSet<int>(); public static void Hit(int id) { if (seen.Add(id)) Debug.LogWarning("PORT STUB " + id); throw new NotSupportedException("PORT STUB " + id); } }
 public static class PortCam {
@@ -93,10 +93,10 @@ public static class PortCam {
     var m = t.MenuProjector; if (m != null && !m.IsMenuVisible) m.IsMenuVisible = true;
     var st = sc.CurrentState; bool live = st == ShareCamera.PALAFOKFHDA.ACTIVE, shot = st == ShareCamera.PALAFOKFHDA.PREVIEW; Hint(live ? "live" : shot ? "photo" : "none");
     if (Cursor.lockState != CursorLockMode.Locked || Time.unscaledTime < since + .4f || Time.unscaledTime < closed + .3f) return;
-    if (Input.GetKeyDown(KeyCode.G)) { var f = p.Head.transform.forward; f.y = 0; Debug.Log("PORT camera put down " + sc.transform.position); p.RightHand.TryReleaseTool(f.normalized * .8f, Vector3.zero); return; }
+    if (PortType.Key(KeyCode.G)) { var f = p.Head.transform.forward; f.y = 0; Debug.Log("PORT camera put down " + sc.transform.position); p.RightHand.TryReleaseTool(f.normalized * .8f, Vector3.zero); return; }
     if (Input.GetMouseButtonDown(0)) { if (live) sc.TakePicture(); else if (shot) sc.Button_ActiveState(); }
-    if (live && Input.GetKeyDown(KeyCode.R)) { var ui = t.Menu != null ? t.Menu.GetFlowByType<RecRoom.AGUI.ShareCameraUIs.ShareCameraUIFlow>() : null; if (ui != null) ui.Toggle_BackCamera(!sc.BackCameraIsActive); else sc.BackCameraIsActive = !sc.BackCameraIsActive; Debug.Log("PORT camera flipped, looks forward: " + sc.BackCameraIsActive); }
-    if (shot && Input.GetKeyDown(KeyCode.P)) sc.Button_Print();
+    if (live && PortType.Key(KeyCode.R)) { var ui = t.Menu != null ? t.Menu.GetFlowByType<RecRoom.AGUI.ShareCameraUIs.ShareCameraUIFlow>() : null; if (ui != null) ui.Toggle_BackCamera(!sc.BackCameraIsActive); else sc.BackCameraIsActive = !sc.BackCameraIsActive; Debug.Log("PORT camera flipped, looks forward: " + sc.BackCameraIsActive); }
+    if (shot && PortType.Key(KeyCode.P)) sc.Button_Print();
   }
   public static void Lens(Camera view) {
     if (sc == null || view == null) return; var p = Player.LocalPlayer; if (p == null || p.Head == null) return; var c = sc.transform.position;
@@ -128,7 +128,7 @@ public static class PortView {
   public static Camera Cam { get { return cam; } } public static bool First; static float k, headY = 1.6f, near = -1; static Camera cam; static bool hooked; static readonly List<Renderer> parts = new List<Renderer>(), off = new List<Renderer>(); static readonly List<int> was = new List<int>(); static int mask; static bool hid; static float nextLook;
   static float S { get { return Mathf.SmoothStep(0, 1, k); } }
   public static void Tick() {
-    if (Input.GetKeyDown(KeyCode.V) && Cursor.lockState == CursorLockMode.Locked) { First = !First; Debug.Log("PORT first person " + First); }
+    if (PortType.Key(KeyCode.V) && Cursor.lockState == CursorLockMode.Locked) { First = !First; Debug.Log("PORT first person " + First); }
     k = Mathf.MoveTowards(k, First ? 1 : 0, Time.deltaTime / .3f);
   }
   public static void Aim(RecRoom.Core.AFLNGGFDCPA c, Camera m) {
@@ -256,4 +256,154 @@ public class PortSandbox : MonoBehaviour {
   void Recycle() {
     for (int i = mine.Count - 1; i >= 0; i--) { var t = mine[i]; if (t == null) { mine.RemoveAt(i); continue; } if (t.HolderHand != null) { held.Add(t); continue; } bool aimed = held.Remove(t) && OnHatch(); var p = transform.InverseTransformPoint(t.transform.position) - new Vector3(.391f, .523f, -.061f); if (!aimed && (Mathf.Abs(p.x) > .3f || Mathf.Abs(p.y) > .25f || p.z < -.55f || p.z > .8f)) continue; Debug.Log("PORT sandbox recycled " + t.name); mine.RemoveAt(i); Kill(t); if (gulp != null) gulp.Play(); }
   }
+}
+[UnityEngine.Scripting.Preserve]
+public class PortSocket : ExitGames.Client.Photon.IPhotonSocket {
+  [DllImport("__Internal")] static extern int BrowNetOpen(string path);
+  [DllImport("__Internal")] static extern int BrowNetState(int id);
+  [DllImport("__Internal")] static extern int BrowNetSize(int id);
+  [DllImport("__Internal")] static extern void BrowNetRead(int id, byte[] into, int length);
+  [DllImport("__Internal")] static extern void BrowNetSend(int id, byte[] data, int length);
+  [DllImport("__Internal")] static extern void BrowNetClose(int id);
+  static readonly List<PortSocket> open = new List<PortSocket>(); int id; bool greeted;
+  public PortSocket(ExitGames.Client.Photon.PeerBase p) : base(p) { PollReceive = false; }
+  public override bool Connect() {
+    if (!base.Connect()) return false; string part = ConnectAddress.Contains("/room") ? "room" : ConnectAddress.Contains("/lobby") ? "lobby" : "names";
+    State = ExitGames.Client.Photon.PhotonSocketState.Connecting; greeted = false; id = BrowNetOpen("/photon/" + part); open.Add(this); Debug.Log("PORT net open " + part); return true;
+  }
+  public override bool Disconnect() { if (id != 0) Debug.Log("PORT net closed by the game"); State = ExitGames.Client.Photon.PhotonSocketState.Disconnecting; open.Remove(this); if (id != 0) BrowNetClose(id); id = 0; State = ExitGames.Client.Photon.PhotonSocketState.Disconnected; return true; }
+  public override ExitGames.Client.Photon.PhotonSocketError Send(byte[] data, int length) { if (id == 0 || BrowNetState(id) != 1) return ExitGames.Client.Photon.PhotonSocketError.Skipped; BrowNetSend(id, data, length); return ExitGames.Client.Photon.PhotonSocketError.Success; }
+  public override ExitGames.Client.Photon.PhotonSocketError Receive(out byte[] data) { data = null; return ExitGames.Client.Photon.PhotonSocketError.NoData; }
+  void Pump() {
+    int s = BrowNetState(id); if (s == 1 && !greeted) { greeted = true; State = ExitGames.Client.Photon.PhotonSocketState.Connected; peerBase.OnConnect(); }
+    for (int n; id != 0 && greeted && (n = BrowNetSize(id)) >= 0;) { var b = new byte[n]; BrowNetRead(id, b, n); HandleReceivedDatagram(b, n, false); }
+    if (id != 0 && s == 2) { Debug.LogWarning("PORT net connection lost"); open.Remove(this); BrowNetClose(id); id = 0; HandleException(greeted ? ExitGames.Client.Photon.StatusCode.DisconnectByServer : ExitGames.Client.Photon.StatusCode.ExceptionOnConnect); }
+  }
+  public static int LineOpen(string path) { return BrowNetOpen(path); }
+  public static int LineState(int id) { return BrowNetState(id); }
+  public static void LineClose(int id) { BrowNetClose(id); }
+  public static byte[] LineRead(int id) { int n = BrowNetSize(id); if (n < 0) return null; var b = new byte[n]; BrowNetRead(id, b, n); return b; }
+  public static void Tick() { for (int i = open.Count - 1; i >= 0; i--) if (i < open.Count) try { open[i].Pump(); } catch (Exception e) { Debug.LogException(e); } }
+}
+public static class PortNet {
+  public static Type Socket(string name, bool strict) { if (name == null) new PortSocket(null); return typeof(PortSocket); }
+  public static void NoThread() { }
+  public static void Setup() { var s = DAHGDBPKKAJ.FJHKNHIIABD; if (s == null) { Debug.LogWarning("PORT net: no settings"); return; } s.Protocol = ExitGames.Client.Photon.ConnectionProtocol.WebSocketSecure; s.AppID = "browrec"; s.VoiceAppID = ""; s.ChatAppID = ""; }
+  public static bool NoVoice() { return false; }
+}
+public static class PortType {
+  public static bool Typing { get { var e = UnityEngine.EventSystems.EventSystem.current; var g = e != null ? e.currentSelectedGameObject : null; var f = g != null ? g.GetComponent<UnityEngine.UI.InputField>() : null; return f != null && f.isFocused; } }
+  public static bool Key(KeyCode k) { return Input.GetKeyDown(k) && !Typing; }
+}
+public static class PortLive {
+  static int id; static bool on; static float again; static int tries;
+  public static void Start() { Stop(); tries = 0; id = PortSocket.LineOpen("/live"); }
+  static void Stop() { if (id != 0) PortSocket.LineClose(id); id = 0; on = false; again = 0; }
+  public static void Tick() {
+    if (id == 0) { if (again > 0 && Time.realtimeSinceStartup > again) { again = 0; id = PortSocket.LineOpen("/live"); } return; }
+    int s = PortSocket.LineState(id); if (s == 1 && !on) { on = true; tries = 0; Debug.Log("PORT live line on"); var c = RecNet.LFONMJIDMGM.CNFONGDIJEN; if (c != null) c(); }
+    for (byte[] b; id != 0 && (b = PortSocket.LineRead(id)) != null;) try { Got(Encoding.UTF8.GetString(b)); } catch (Exception e) { Debug.LogException(e); }
+    if (s == 2) { bool was = on; Stop(); if (was || tries > 0) { if (tries++ < 20) again = Time.realtimeSinceStartup + 5; } }
+  }
+  static void Got(string text) {
+    var d = AmplitudeMiniJSON.LICOIPFEBMF.IFPEIDKOPAM(text) as Dictionary<string, object>; if (d == null) return; var kind = (RecNet.LFONMJIDMGM.DEKMNNAOAAG)Convert.ToInt32(d["Id"]); Debug.Log("PORT live " + kind);
+    RecNet.LFONMJIDMGM.ANGCAJIKLFC f; if (RecNet.LFONMJIDMGM.IKCAEJIDNIN.TryGetValue(kind, out f)) f((Dictionary<string, object>)d["Msg"]);
+  }
+}
+public static class PortRooms {
+  public static void Home(HomeScreenFlow h) { h.LockButton<AGUI.StackedUI.EventsScreen>(true); }
+  public static void DevPage(TestCaseManagementWatchUIFlow f) {
+    var head = f.GetComponentInChildren<ScreenHeader>(); if (head != null) head.Title = "Very important developer page"; if (f.transform.Find("PortDevPage") != null) return;
+    var t = Resources.Load<Texture2D>("PortDevPage"); if (t == null) { Debug.LogWarning("PORT developer page picture is not in this build"); return; }
+    var body = f.transform.Find("Body"); if (body != null) body.gameObject.SetActive(false);
+    var o = new GameObject("PortDevPage", typeof(RectTransform)); o.layer = f.gameObject.layer; var r = (RectTransform)o.transform; r.SetParent(f.transform, false); r.anchorMin = r.anchorMax = new Vector2(.5f, 0); r.pivot = new Vector2(.5f, 0); r.anchoredPosition = new Vector2(0, 40); r.sizeDelta = new Vector2(1180, 1180);
+    o.AddComponent<UnityEngine.UI.LayoutElement>().ignoreLayout = true;
+    var i = o.AddComponent<UnityEngine.UI.RawImage>(); i.texture = t; i.raycastTarget = false;
+  }
+  public static void Header(ScreenHeader h) { h.reportBugButton.gameObject.SetActive(false); }
+}
+public static class PortOwner {
+  const string Black = "QnJvd1JlY0NvYWNoQmxhYw"; static bool tagged, handle; static float since, look; static ProfileWatchUIFlow flow;
+  static bool Is { get { return SessionManager.IsDeveloper; } }
+  public static void Colors(ColorVault v) { if (v.Label == "Skin Colors" && !v.EEGGKPBFPBJ.ContainsKey(Black)) v.EEGGKPBFPBJ.Add(Black, new ColorVault.ColorToGuid { guidString = Black, color = new Color(.012f, .012f, .014f, 1) }); }
+  public static void Profile(ProfileWatchUIFlow f) {
+    flow = f; handle = false; if (!Is) return;
+    foreach (var t in f.GetComponentsInChildren<UnityEngine.UI.Text>(true)) {
+      if (t.name != "NameText" || t.transform.parent == null || t.transform.parent.name != "Username" || t.GetComponent<UnityEngine.UI.Button>() != null) continue;
+      t.raycastTarget = true; var b = t.gameObject.AddComponent<UnityEngine.UI.Button>(); b.targetGraphic = t; b.onClick.AddListener(Edit); Debug.Log("PORT @ name can be clicked");
+    }
+  }
+  static string User { get { return CodeStage.AntiCheat.ObscuredTypes.ObscuredString.IDFBDBHJFMG(RecNet.HJGNCIGKCBG.NPKLAOFGJMM.ADDAMAKDGHO); } }
+  static string Shown { get { return CodeStage.AntiCheat.ObscuredTypes.ObscuredString.IDFBDBHJFMG(RecNet.HJGNCIGKCBG.NPKLAOFGJMM.LEAEFHLICEI); } }
+  static void Edit() {
+    if (flow == null) return; handle = true; since = Time.unscaledTime; var box = flow.displayNameInputField; box.Text = User; box.InputField3D.SelectInputField(); Debug.Log("PORT editing the @ name");
+    SingletonMonoBehaviour<ScreenSpaceNotificationManager>.Instance.Play(ScreenSpaceNotificationManager.AMLKMKALLEB.Major, "Type your new @ name, then press Enter!", 4f);
+  }
+  public static bool Fine(ProfileWatchUIFlow f, string name) { name = name.Trim(); return name.Length >= 2 && name != (handle ? User : Shown); }
+  public static string Sent(string name) { if (!handle) return name; handle = false; return "@" + name; }
+  public static void Tick() {
+    if (handle && flow != null) { if (flow.displayNameInputField.InputField.isFocused) since = Time.unscaledTime; else if (Time.unscaledTime > since + 1.5f) { handle = false; flow.displayNameInputField.Text = Shown; } }
+    if (Time.unscaledTime < look) return; look = Time.unscaledTime + .5f; if (Player.LocalPlayer == null || !Is) return;
+    if (!tagged) { tagged = true; var d = SingletonMonoBehaviour<DebugGuiManager>.Instance; if (d != null) d.GUIEnabled = false; Canvas.willRenderCanvases += Straight; SingletonMonoBehaviour<SettingsManager>.Instance.DeveloperDisplayMode = SettingsManager.BJINDMJJKJL.Developer; Debug.Log("PORT owner tag on"); }
+    AvatarColor one = null; foreach (var a in AvatarColor.All) { if (a == null || a.Type != AvatarColor.MJDKJECOEND.Skin) continue; var g = Grid(a.transform); if (g != null && g.Find(Black) == null) { one = a; break; } }
+    if (one == null) return; var grid = Grid(one.transform); var b = one.transform; while (b.parent != grid) b = b.parent;
+    var n = UnityEngine.Object.Instantiate(b.gameObject, grid, false); n.name = Black; n.transform.SetAsLastSibling(); n.GetComponentInChildren<AvatarColor>(true).GuidString = Black; Debug.Log("PORT black skin button added");
+  }
+  public static void Numbers(DebugGuiManager d) { if (PortType.Key(KeyCode.Slash)) d.GUIEnabled = !d.GUIEnabled; }
+  static Vector3 size;
+  static void Straight() {
+    var c = PortView.Cam; if (c == null) return;
+    foreach (var p in Player.All) {
+      if (p == null || p.PlayerUI == null) continue; var t = p.PlayerUI.developerDisplay; if (t == null || !t.gameObject.activeInHierarchy) continue;
+      if (size == Vector3.zero) size = t.localScale; bool off = p.isLocal && (PortView.First || p.PlayerUI.IsWatchMenuOpen); t.localScale = off ? Vector3.zero : size;
+      if (p.isLocal) Look(t);
+      var q = c.transform; t.rotation = Vector3.Dot(t.forward, q.forward) >= 0 ? q.rotation : Quaternion.LookRotation(-q.forward, q.up);
+    }
+  }
+  static string drawn = "";
+  static void Look(Transform t) {
+    var g = t.GetComponentInChildren<UnityEngine.UI.Graphic>(); if (g == null) return; var m = g.materialForRendering; var x = g.mainTexture; if (m == null) return;
+    string n = m.name + " / " + m.shader.name + " / sharp " + (m.HasProperty("_GradientScale") ? m.GetFloat("_GradientScale") : -1) + " ratio " + (m.HasProperty("_ScaleRatioA") ? m.GetFloat("_ScaleRatioA") : -1) + " / " + (x == null ? "no picture" : x.name + " " + x.width + "x" + x.height);
+    if (n != drawn) { drawn = n; Debug.Log("PORT own tag drawn with " + n); }
+  }
+  static Transform Grid(Transform t) { for (; t != null; t = t.parent) if (t.name == "SkinColorPicker") return t; return null; }
+}
+public static class PortQuiet {
+  public static int Waiting() { return 0; }
+  static Player who; static float quiet; static int frame;
+  static bool Fresh(bool nobody) { var p = Player.LocalPlayer; if (p == null) return nobody; if (p != who) { who = p; quiet = 2; }
+    if (frame != Time.frameCount) { frame = Time.frameCount; quiet -= Mathf.Min(Time.unscaledDeltaTime, .1f); } return quiet > 0; }
+  public static SFXAudioSource Watch(RecRoomAudioClip c, Transform t, AudioRolloff r, Action<SFXAudioSource> a) { return Fresh(true) ? null : AudioManager.Play3DSFX(c, t, r, a); }
+  public static SFXAudioSource Key(RecRoomAudioClip c, Vector3 v, AudioRolloff r, Action<SFXAudioSource> a) { return Fresh(false) ? null : AudioManager.Play3DSFX(c, v, r, a); }
+  public static bool Near(int kind, AudioClip clip) { return kind != 0 && clip != null && clip.length < 2.5f && Fresh(true); }
+  public static void Tick() { Fresh(false); }
+}
+public static class PortFall {
+  static float top, time, last, again = -99; static Player who; static readonly RaycastHit[] hits = new RaycastHit[40];
+  public static void Tick() {
+    var p = Player.LocalPlayer; if (p == null || p.PlayerLocomotion == null || !Buildable()) { who = null; return; }
+    Vector3 f = p.CurrentFloorPosition; float dt = Mathf.Min(Time.deltaTime, .1f), dy = last - f.y; last = f.y;
+    if (p != who || p.RespawnCoroutine != null || p.PlayerLocomotion.IsGrounded || TeleportationPortal.LocalPlayerSeat != null || dt <= 0 || dy < 3 * dt || dy > 20) { who = p; top = f.y; time = 0; return; }
+    time += dt; if (time < 1 || top - f.y < 6 || Ground(f)) return;
+    bool twice = Time.time - again < 12; again = Time.time; time = 0; top = f.y; Debug.Log("PORT fell out of the map at " + f + (twice ? ", back to the start" : ", back to the last place"));
+    if (twice) p.Respawn(p.LastSpawnPosition, p.TrackingSpace.RigidbodyEx.targetRotation, null, false); else p.RespawnAtLastValidGroundPosition(false);
+  }
+  public static string Going(string room) { var m = SingletonMonoBehaviour<SessionManager>.Instance; Debug.Log("PORT going to " + room + (m == null ? "" : ", message: " + m.AlertTitle + " / " + m.AlertMessage)); return room; }
+  static bool Buildable() { return RecRoomSceneManager.Instance != null && GameManager.IsSandboxActive; }
+  static bool Ground(Vector3 f) {
+    int n = Physics.RaycastNonAlloc(f + Vector3.down * .3f, Vector3.down, hits, 3000, ~0, QueryTriggerInteraction.Ignore); if (n == hits.Length) return true;
+    for (int i = 0; i < n; i++) if (hits[i].rigidbody == null || hits[i].rigidbody.isKinematic) return true; return false;
+  }
+}
+public class PortSelfie : MonoBehaviour {
+  readonly List<Renderer> off = new List<Renderer>();
+  public static void Open(AGUI.StackedUI.Dialog.UISelfieDialog d) { if (d.selfieCamera.GetComponent<PortSelfie>() == null) d.selfieCamera.gameObject.AddComponent<PortSelfie>(); }
+  public static void Close(AGUI.StackedUI.Dialog.UISelfieDialog d) { d.StopAllCoroutines(); d.countdownText.gameObject.SetActive(false); d.takeSelfieButton.Interactable = true; }
+  void OnPreCull() {
+    var p = Player.LocalPlayer; if (p == null) return; Show(); Vector3 l = p.LeftHand.transform.position, r = p.RightHand.transform.position;
+    foreach (var x in p.GetComponentsInChildren<Renderer>()) if (x.enabled && (x.transform.IsChildOf(p.LeftHand.transform) || x.transform.IsChildOf(p.RightHand.transform) || x == p.PlayerOutfit.leftHand || x == p.PlayerOutfit.rightHand || (x.bounds.center - l).sqrMagnitude < .0225f || (x.bounds.center - r).sqrMagnitude < .0225f)) { x.enabled = false; off.Add(x); }
+  }
+  void OnPostRender() { Show(); }
+  void OnDisable() { Show(); }
+  void Show() { foreach (var x in off) if (x != null) x.enabled = true; off.Clear(); }
 }

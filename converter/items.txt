@@ -1,6 +1,7 @@
 Arena_PowerWeapon_BeamGun
 Arena_RocketLauncher
 Arrow
+Basketball
 BooleanNodeVisualization
 BoxShape
 CircuitStageLight
@@ -13,8 +14,10 @@ Crossbow
 CrossbowBolt
 Crossbow_Hunter
 CylinderShape
+Dart
 DelayNodeVisualization
 Die
+DiscGolfDisc
 DodgeballBall
 DollyEnd
 DollyOrbit
@@ -77,6 +80,9 @@ Quest_SciFi_Shotgun
 RCCar
 RCCarSandboxSet
 RandomNodeVisualization
+RecCenter_Cafe_CoffeePot
+RecCenter_Cafe_Mug
+RecCenter_Cafe_Plate
 RespawnNodeVisualization
 RotatorGizmo
 SFXNodeVisualization
@@ -187,4 +193,5 @@ TubeShape
 VariableNodeVisualization
 WaveNodeVisualization
 WedgeShape
+_GiftBox_Merch_Visual_
 _GizmoLinkVisual_

@@ -76,20 +76,7 @@ def warp(m,q,W,H):
     for (x,y),(u,v) in zip(q,src): M+=[[x,y,1,0,0,0,-u*x,-u*y],[0,0,0,x,y,1,-v*x,-v*y]]; B+=[u,v]
     c=np.linalg.solve(np.array(M,float),np.array(B,float)); return np.asarray(Image.fromarray((m*255).astype('u1')).transform((W,H),Image.PERSPECTIVE,list(c),Image.BICUBIC)).astype('f4')/255
 def spinner():
-    n='Texture2D/LoadingScreen_Anim_Tex.png'; mode,a=get(n); h,w=a.shape[:2]; o=a.copy(); a[...]=0; a[...,3]=o[0,0,3]; face=one(600,.075); lum=o[...,:3].max(-1); on=lum>40; G=5; cw,ch=w/G,h/G; print('spinner',a.shape,mode); ink=np.median(o[lum>np.percentile(lum[on],70)],0)
-    for r in range(G):
-        for c in range(G):
-            X0,Y0,X1,Y1=int(c*cw),int(r*ch),int((c+1)*cw),int((r+1)*ch); b=on[Y0:Y1,X0:X1]; 
-            if not b.any(): continue
-            xs=np.flatnonzero(b.sum(0)>2); x0,x1=xs[0],xs[-1]; e=max(2,(x1-x0)//12); H=lambda i,j:(lambda y:(y[0],y[-1]))(np.flatnonzero(b[:,i:j].any(1))); l0,l1=H(x0,x0+e); r0,r1=H(x1-e,x1+1); W,Hh=X1-X0,Y1-Y0; wd=x1-x0
-            full=np.sqrt(max(0,1-min(1,wd/max(1,max(l1-l0,r1-r0)))**2)); t=round(full*max(l1-l0,r1-r0)*.10); near=l1-l0>r1-r0; dx=(t if near else -t)
-            q=[(x0,l0),(x1+1,r0),(x1+1,r1+1),(x0,l1+1)]
-            if wd<10: q=None; m=b*1.; d=m*0
-            else:
-                sh=1 if near else -1; f=[(x0+(0 if near else t),l0),(x1+1-(t if near else 0),r0),(x1+1-(t if near else 0),r1+1),(x0+(0 if near else t),l1+1)]; m=warp(face,f,W,Hh); d=np.zeros_like(m)
-                for k in range(1,t+1): d=np.maximum(d,warp(face,[(px+k*sh,py) for px,py in f],W,Hh))
-            v=np.maximum(m,d*.55); a[Y0:Y1,X0:X1,:3]=ink[:3]*v[...,None]; a[Y0:Y1,X0:X1,3]=np.maximum(a[Y0:Y1,X0:X1,3],v*255) if o[0,0,3]<200 else 255
-    put(n,mode,a)
+    import spin3d; n=spin3d.NAME; mode,a=get(n); put(n,mode,spin3d.spinner(a))
 def text(n,box,txt,font,arc=0):
     mode,a=get(n); x0,y0,x1,y1=box; p=a[y0:y1,x0:x1]; f=p.reshape(-1,4); bg=np.median(np.concatenate([p[0],p[-1]]),0); far=np.abs(f-bg).sum(1); ink=np.median(f[far>far.max()*.8],0); t=ext(p,ink,bg); q=np.argwhere(t>.5); (b0,a0),(b1,a1)=q.min(0),q.max(0)+1; W,H=a1-a0,b1-b0
     F=ImageFont.truetype('C:/Windows/Fonts/'+font,400); bb=F.getbbox(txt); g=Image.new('L',(bb[2]-bb[0],bb[3]-bb[1])); ImageDraw.Draw(g).text((-bb[0],-bb[1]),txt,font=F,fill=255)

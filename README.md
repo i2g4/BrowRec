@@ -8,14 +8,26 @@ The December 2018 version of Rec Room, running in a web browser, on your own com
 
 ## Set it up
 
-You need a Windows PC with **16 GB of memory** and about **12 GB of free space**. Right now this makes the **Dorm Room**. The other rooms come later.
+You need a Windows PC with **16 GB of memory** and about **15 GB of free space**. Right now this makes the **Dorm Room** and the **Rec Center**, with the BrowRec name, logo and voice lines. The other rooms come later.
 
 1. Get your own copy of the Rec Room build of **6 December 2018**. Other builds don't work.
 2. Download BrowRec: green **Code** button, then **Download ZIP**. Unzip it somewhere short, like `C:\BrowRec`.
 3. Unzip the game into the folder `builds\2018`. It is right when `builds\2018\Recroom_Release_Data` exists.
 4. Install **Unity 2018.1.5f1** with **WebGL Build Support** from [Unity's archive](https://unity.com/releases/editor/archive). Open it once, sign in with a free account, and close it.
-5. Double-click **`Convert.bat`**. The first time it also gets the free tools it needs from their official pages. It took a bit under 50 minutes on a PC with an i5-14400F.
-6. Double-click **`Play.bat`**. The game opens in your browser at http://localhost:8040.
+5. Double-click **`Convert.bat`**. The first time it also gets the free tools it needs from their official pages. It took about 35 minutes on a PC with an i5-14400F.
+6. Double-click **`Play.bat`** to play alone. The game opens in your browser at http://localhost:8040.
+
+## Play with others
+
+This is a small test, so you need a code. You get one on the BrowRec Discord.
+
+1. Double-click **`Play Online.bat`**. A page opens at http://localhost:8081.
+2. Type your code and pick an @ name. Don't use your real name.
+3. The page shows a number. Send it on Discord to the person who gave you the code. They let you in when it matches.
+
+The code works once and only for you. After that your PC remembers you, in the file `online\key.txt`. Never give that file to anybody: whoever has it can play as you.
+
+What goes over the internet: your moves, chat, clothes, photos and rooms go to the BrowRec server. The game files never do. There is no voice chat.
 
 Is Unity in an unusual place? Make a text file named `unity.txt` next to `Convert.bat` with the folder in it.
 
@@ -32,19 +44,21 @@ If `Convert.bat` stops, it says why. Start it again and it goes on where it stop
 
 ## What doesn't
 
-- No other players. It runs alone on your PC, there are no online servers.
+- Rooms you didn't convert. The game says that the room does not exist, also when a friend is in one.
 - No microphone and no VR.
 - Phones: it starts, but runs out of memory.
 
 ## How it works
 
-`Convert.bat` does steps 1 to 4 for you.
+`Convert.bat` does steps 1 to 5 for you.
 
 1. **Unpack.** AssetRipper turns your copy of the game into a Unity 2018.1.5f1 project.
-2. **Fix the code.** `converter/code/patch.ps1` takes out thousands of junk functions and swaps the parts a browser can't do (Steam, threads, sockets, microphone) for our own ones in `converter/code/PortShim.cs`.
-3. **Fix the graphics.** `converter/shaders` has new shaders for the web, Unity bakes the light again, and `converter/light.py` repairs what gets lost on the way.
-4. **Build.** Unity builds the game, and the last step runs by itself, so it fits in 16 GB of RAM. `converter/pack.py` makes the files for the page.
-5. **Play.** `Play.bat` starts a small server that only your own PC can reach. It also plays the part of the old game servers. Then open http://localhost:8040.
+2. **Rename.** `converter/rename.py` changes the old name and logo to BrowRec: 235 pictures, the 3D sign, the texts and 25 sounds. It also hangs a poster with the controls in the Rec Center. This always runs. `converter/brand` only has the differences and lists of cut points, so it does nothing without your own copy of the game.
+3. **Fix the code.** `converter/code/patch.ps1` takes out thousands of junk functions and swaps the parts a browser can't do (Steam, threads, sockets, microphone) for our own ones in `converter/code/PortShim.cs`.
+4. **Fix the graphics.** `converter/shaders` has new shaders for the web, Unity bakes the light again, and `converter/light.py` repairs what gets lost on the way.
+5. **Build.** Unity builds the game, and the last step runs by itself, so it fits in 16 GB of RAM. `converter/pack.py` makes the files for the page.
+6. **Play.** `Play.bat` starts a small server that only your own PC can reach. It also plays the part of the old game servers. Then open http://localhost:8040.
+7. **Play with others.** `Play Online.bat` starts `online/client.py`. It shows your own copy of the game too, and passes only the online things on to the BrowRec server.
 
 There is more in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
@@ -52,15 +66,16 @@ There is more in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
 | Folder | What it is |
 |---|---|
-| `converter/` | Turns your copy of the game into a web build of the Dorm Room |
+| `converter/` | Turns your copy of the game into a web build of the Dorm Room and the Rec Center |
+| `online/` | The page for playing with others |
 | `builds/` | Your copy of the game goes here |
 | `tools/`, `unity-code/` | The workshop version of the same thing, for all rooms |
 | `site/` | The web page and the small local server |
-| `rename/` | Swaps the old name and logo for BrowRec in pictures, texts and voice lines |
+| `rename/` | The workshop scripts that made the BrowRec pictures and voice lines. You don't need to run them, `Convert.bat` does the rename by itself |
 
 ## Before you try it
 
-This is a hobby project. The scripts in `tools/` and `rename/` are not a one-click install: they expect everything in `C:\RebornRec\port2018`. The Dorm Room from `Convert.bat` still has the old name and logo in its pictures, and the Rec Center button only says that the room does not exist.
+This is a hobby project. The scripts in `tools/` and `rename/` are not a one-click install: they expect everything in `C:\RebornRec\port2018`. In the game from `Convert.bat`, the buttons for the other rooms only say that the room does not exist.
 
 ## Not official
 

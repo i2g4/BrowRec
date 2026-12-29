@@ -9,7 +9,7 @@ def mips(p,n):
 for o in e.objects:
     if o.type.name!='Texture2D' or o.peek_name() not in J: continue
     d=o.read(); nm=d.m_Name; f=int(d.m_TextureFormat); assert f in(10,12) and not d.m_StreamData.size; old=bytes(d.image_data); new=bytearray(old); pos=0; ch=0; bs=8 if f==10 else 16
-    P,Q=Image.open(os.path.join(R,J[nm])),Image.open(A+nm+'.png'); assert P.size==Q.size
+    P,Q=Image.open(os.path.join(R,J[nm])),Image.open(next(q for q in(A+nm+'.png',A+'../SandboxMachine/'+nm+'.png') if os.path.exists(q))); assert P.size==Q.size
     if P.size!=(d.m_Width,d.m_Height): P,Q=[z.convert('RGBA').resize((d.m_Width,d.m_Height),Image.LANCZOS) for z in(P,Q)]
     if 'norm' in nm.lower() and old[:1]: P,Q=[Image.merge('RGBA',(Image.new('L',z.size,255),z.getchannel('G'),z.getchannel('G'),z.getchannel('R'))) for z in(P.convert('RGBA'),Q.convert('RGBA'))]
     for a,b in zip(mips(P,d.m_MipCount),mips(Q,d.m_MipCount)):

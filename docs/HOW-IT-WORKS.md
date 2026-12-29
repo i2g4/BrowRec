@@ -1,6 +1,6 @@
 # How BrowRec works
 
-These are the problems we ran into and how each one was solved. `Convert.bat` does all of this by itself for the Dorm Room, in the folder `work`. The text below is about the workshop version for all rooms, with folders inside `C:\RebornRec\port2018`.
+These are the problems we ran into and how each one was solved. `Convert.bat` does all of this by itself for the Dorm Room and the Rec Center, in the folder `work`. The text below is about the workshop version for all rooms, with folders inside `C:\RebornRec\port2018`.
 
 ## Folders and programs you need
 
@@ -26,12 +26,19 @@ Unity runs out of memory in its last step. `full.ps1` lets it work until then, c
 ## Pictures and light
 
 - Shaders can't be unpacked, so `shaders.py` writes new ones with the same names and settings.
+- The theater ceiling in the Rec Center sits inside an invisible glowing box, so its baked light came out as blocks. `PortCeil.cs` finds that ceiling in the light picture and makes it smooth.
 - Browsers can't calculate live bounced light, so everything in the shade was black. `light.py` fills it in from each room's own colors.
 - `pack.py` also fixes a Unity bug that loaded some squashed pictures the wrong way.
 
 ## The server
 
 `site/serve.py` only answers pages on your own PC. It gives the game the answers the old servers used to give, such as your name, rooms and settings. Everything is saved in one small file. Buttons for old websites open copies in the Wayback Machine.
+
+## Playing with others
+
+- The old game talked to a company's servers for everything live. Those are never contacted. The page opens its own line to the BrowRec server (`BrowNet.jslib`, `PortSocket` in `PortShim.cs`), and that server speaks the old language.
+- `online/client.py` runs on your PC. It shows your own copy of the game and passes the online questions on. Your key stays in a file on your PC and never goes into the page.
+- `rooms.txt` next to the built game says which rooms your copy has. `client.py` refuses the others before the server hears about it, so the game says that the room does not exist instead of getting stuck.
 
 ## The new name
 

@@ -1,7 +1,7 @@
 import os, re, collections
 from common import *
 A = PROJECT.replace('\\', '/') + '/Assets'
-SCENES = ('main_root', 'splash_screen', 'empty', 'ProfileSelection', 'dormroom2')
+SCENES = ('main_root', 'splash_screen', 'empty', 'ProfileSelection', 'dormroom2', 'reccenter')
 TXT = ('.unity', '.prefab', '.asset', '.mat', '.controller', '.overridecontroller', '.anim', '.mixer', '.playable', '.shadervariants', '.mask', '.fontsettings', '.physicmaterial', '.spriteatlas', '.lighting')
 g2p = {}; cache = {}
 def scan():

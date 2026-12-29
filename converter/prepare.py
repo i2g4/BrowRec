@@ -18,7 +18,8 @@ def code():
             if f.endswith(('.unity', '.prefab', '.asset', '.controller')):
                 p = os.path.join(d, f); b = open(p, 'rb').read()
                 if b', Assembly-CSharp' in b: open(p, 'wb').write(b.replace(b', Assembly-CSharp', b', RecRoomCode'))
-    for f in ('Port', 'PortBake', 'PortRefl'): os.makedirs(A + '/Editor', exist_ok=True); shutil.copy(os.path.join(HERE, 'unity', f + '.cs'), A + '/Editor/')
+    for f in ('Port', 'PortBake', 'PortCeil', 'PortRefl'): os.makedirs(A + '/Editor', exist_ok=True); shutil.copy(os.path.join(HERE, 'unity', f + '.cs'), A + '/Editor/')
+    os.makedirs(A + '/Plugins/WebGL', exist_ok=True); shutil.copy(os.path.join(HERE, 'code', 'BrowNet.jslib'), A + '/Plugins/WebGL/')
     os.makedirs(A + '/PortShim', exist_ok=True); shutil.copy(os.path.join(HERE, 'code', 'PortShim.cs'), A + '/PortShim/')
     wr(A + '/PortShim/PortShim.asmdef', '{ "name": "PortShim", "references": [], "includePlatforms": [], "excludePlatforms": [] }\n')
     wr(A + '/link.xml', '<linker>\n  <assembly fullname="UnityEngine.TerrainPhysicsModule" preserve="all"/>\n  <assembly fullname="UnityEngine.TerrainModule" preserve="all"/>\n</linker>\n')
@@ -34,21 +35,24 @@ def lists():
     wr(NOW + '/order.txt', '\n'.join(f'{a}|{c}|{n}' for n, a, c in sorted(set(L)))); names = []
     for o in UnityPy.load(os.path.join(GDATA, 'globalgamemanagers')).objects:
         if o.type.name == 'ResourceManager': names = [c[0] for c in o.read_typetree()['m_Container']]
-    env = UnityPy.load(os.path.join(GDATA, 'level4'), os.path.join(GDATA, 'sharedassets4.assets')); gi = []; objs = {}
-    for o in env.objects: objs.setdefault(o.assets_file.name.lower(), {})[o.path_id] = o
-    lev = objs['level4']; s = [o for o in lev.values() if o.type.name == 'LightmapSettings'][0].read_typetree()
-    for q in s['m_EnlightenSceneMapping']['m_Renderers']:
-        k = q['renderer']['m_PathID']
-        if k in lev: t = lev[k].read_typetree(); b = t['m_StaticBatchInfo']; gi.append((t['m_GameObject']['m_PathID'], b['firstSubMesh'], b['subMeshCount'], t['m_StaticBatchRoot']['m_PathID']))
-    wr(NOW + '/gi.txt', '\n'.join(' '.join(map(str, x)) for x in gi)); probes = []
-    for o in objs['sharedassets4.assets'].values():
-        if o.type.name == 'LightProbes': probes = o.read_typetree()['m_Data']['m_Positions']
-        if o.type.name == 'Cubemap':
-            t = o.read_typetree(); raw = bytes(t['image data'])
-            if not raw: from UnityPy.helpers.ResourceReader import get_resource_data; d = t['m_StreamData']; raw = bytes(get_resource_data(d['path'], o.assets_file, d['offset'], d['size']))
-            if t['m_TextureFormat'] == 24 and t['m_Width'] == 128: os.makedirs(NOW + '/refl', exist_ok=True); open(f"{NOW}/refl/4_{t['m_Name']}.bc6", 'wb').write(raw)
-    wr(NOW + '/probes.txt', '\n'.join(f"{v['x']} {v['y']} {v['z']}" for v in probes)); print('      start order', len(L), ' lit objects', len(gi), ' light points', len(probes), ' reflections', len(glob.glob(glob.escape(NOW) + '/refl/*.bc6')))
-    if not (L and gi and probes and names): raise Stop('Something is missing in the game files.')
+    for lv, tag in (('4', ''), ('5', '_reccenter')):
+        env = UnityPy.load(os.path.join(GDATA, 'level' + lv), os.path.join(GDATA, f'sharedassets{lv}.assets')); gi = []; objs = {}; probes = []
+        for o in env.objects: objs.setdefault(o.assets_file.name.lower(), {})[o.path_id] = o
+        lev = objs['level' + lv]; s = [o for o in lev.values() if o.type.name == 'LightmapSettings'][0].read_typetree()
+        for q in s['m_EnlightenSceneMapping']['m_Renderers']:
+            k = q['renderer']['m_PathID']
+            if k in lev: t = lev[k].read_typetree(); b = t['m_StaticBatchInfo']; gi.append((t['m_GameObject']['m_PathID'], b['firstSubMesh'], b['subMeshCount'], t['m_StaticBatchRoot']['m_PathID']))
+        gi = sorted(set(gi)); wr(f'{NOW}/gi{tag}.txt', '\n'.join(' '.join(map(str, x)) for x in gi)); refl = 0
+        for o in objs[f'sharedassets{lv}.assets'].values():
+            if o.type.name == 'LightProbes': probes = o.read_typetree()['m_Data']['m_Positions']
+            if o.type.name == 'Cubemap':
+                t = o.read_typetree(); raw = bytes(t['image data'])
+                if not raw: from UnityPy.helpers.ResourceReader import get_resource_data; d = t['m_StreamData']; raw = bytes(get_resource_data(d['path'], o.assets_file, d['offset'], d['size']))
+                if t['m_TextureFormat'] == 24 and t['m_Width'] == 128: os.makedirs(NOW + '/refl', exist_ok=True); open(f"{NOW}/refl/{lv}_{t['m_Name']}.bc6", 'wb').write(raw); refl += 1
+        wr(f'{NOW}/probes{tag}.txt', '\n'.join(f"{v['x']} {v['y']} {v['z']}" for v in probes)); print('      room', 'Rec Center' if tag else 'Dorm Room', ' lit objects', len(gi), ' light points', len(probes), ' reflections', refl)
+        if not (gi and probes and refl): raise Stop('Something is missing in the game files.')
+    print('      start order', len(L))
+    if not (L and names): raise Stop('Something is missing in the game files.')
     return names
 OTHER = re.compile(r'arena|quest|recroyale|battleroyale|paintball|dodgeball|paddle|bowling|discgolf|disc_golf|charades|consumable|potion|crossbow|bow_|arrow|soccer|splash_store|lootchest|loottool|holotar|nodevis|node_|shape_|gizmo|dolly|sandboxset|rccar|grenade|encounter|enemy|costume|jumbotron|glider|die_|dart_|playingcard|pokerchip|pingpong|basketball|microphone|stagelight|greenscreen|flagtool|merch|reccenter|creationcontext|particleemitter|sandbox|whip|makerpen|shapecontainer|swingingaxe|snapping|imposterradio|goblin|pirate', re.I)
 def slim(names):
@@ -68,7 +72,7 @@ def slim(names):
         if w and '[' not in r:
             q = ''.join(b if b in '[]' else a for a, b in zip(r, w)); base = p[:len(p) - len(r + e)]; k += 1
             for m in ('', '.meta'): os.replace(base + r + e + m, base + q + e + m)
-    print(f'      left out {n} files that the dorm does not need, names restored {k}'); wr(NOW + '/scenes.txt', '\n'.join(p[len(A) - 6:] for p in sc))
+    print(f'      left out {n} files that these rooms do not need, names restored {k}'); wr(NOW + '/scenes.txt', '\n'.join(p[len(A) - 6:] for p in sc))
 def block(s):
     i = s.find('Properties'); j = s.index('{', i); d = 0
     for k in range(j, len(s)):

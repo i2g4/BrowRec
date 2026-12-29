@@ -63,7 +63,7 @@ def rgbm(path):
     return bytes(out)
 for a,x in objs:
     if x.type.name!='Cubemap' or not getattr(a,'name','').startswith('sharedassets'): continue
-    t=x.read_typetree(); q=os.path.join(PROJECT,'Port','refl','')+{'18':'7'}.get(a.name[12:].split('.')[0],a.name[12:].split('.')[0])+'_'+t['m_Name']+'.f32'
+    t=x.read_typetree(); q=os.path.join(PROJECT,'Port','refl','')+{'18':'7','19':'70'}.get(a.name[12:].split('.')[0],a.name[12:].split('.')[0])+'_'+t['m_Name']+'.f32'
     if t['m_LightmapFormat']!=5 or not os.path.exists(q): continue
     b=rgbm(q); assert len(b)%6==0; t['m_TextureFormat']=4; t['m_CompleteImageSize']=len(b)//6; t['image data']=b; t['m_StreamData']={'offset':0,'size':0,'path':''}; x.save_typetree(t); z+=1
 print('reflections from the original:',z)
