@@ -28,11 +28,11 @@ def ask(how, path, d=None):
     try: c.request(how, path, json.dumps(d) if d is not None else None, {'Authorization': 'BrowRec ' + key(), 'Content-Type': 'application/json', 'User-Agent': 'BrowRec'}); r = c.getresponse(); return r.status, json.loads(r.read() or b'{}')
     finally: c.close()
 def page(name): return open(os.path.join(HERE, name), encoding='utf8').read()
-def game(owner):
+def game():
     d = open(os.path.join(PUBLIC, 'index.html'), encoding='utf8').read(); d = d.replace('<style>', '<script>' + page('lost.js') + '</script><style>', 1)
     f = os.path.join(HERE, 'patch_%d.js' % os.path.getsize(os.path.join(BUILD, 'out.wasm.code.unityweb')))
     if os.path.exists(f): d = d.replace('<head>', '<head><script>' + open(f, encoding='utf8').read() + '</script>', 1)
-    return d.replace('<div id="bar"', '<a href="/players" target="_blank" style="color:#ff8a3d">Codes and players</a><div id="bar"', 1) if owner else d
+    return d
 class C(SimpleHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'; extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.wasm': 'application/wasm', '.js': 'text/javascript', '.json': 'application/json', '.unityweb': 'application/octet-stream'}
     def __init__(s, *a): s.up = None; super().__init__(*a, directory=PUBLIC)
@@ -106,13 +106,12 @@ class C(SimpleHTTPRequestHandler):
         if p.startswith('/photon/') or p == '/live': return s.tunnel()
         if p == '/mp/alive' and time.time() - alive['at'] < 15: return s.give(alive['is'], 'text/plain')
         if s.picture(): return
-        if p.startswith('/ext/') or p in ('/mp/alive', '/account/me', '/admin/page'): return s.pass_on()
-        if p in ('/', '/index.html', '/players'):
+        if p.startswith('/ext/') or p in ('/mp/alive', '/account/me'): return s.pass_on()
+        if p in ('/', '/index.html'):
             try: code, me = ask('GET', '/account/me') if key() else (401, {})
             except (OSError, ValueError, http.client.HTTPException): return s.html(page('signin.html').replace('<body>', '<body class="off">'))
             if code != 200 or me.get('state') != 'in': return s.html(page('signin.html'))
-            if p == '/players': return s.html(page('players.html')) if me['owner'] else s.send_error(404)
-            return s.html(game(me['owner']))
+            return s.html(game())
         super().do_GET()
     def do_POST(s):
         if not s.mine(): return
@@ -121,7 +120,7 @@ class C(SimpleHTTPRequestHandler):
         if not 0 <= n <= 20_000_000 or s.headers.get('Transfer-Encoding'): s.close_connection = True; return
         b = s.rfile.read(n); p = s.path.split('?')[0]
         if re.fullmatch(r'/ext/api\.local/api/gamesessions/v\d/joinroom', p) and not have(b): return s.give(json.dumps({'Result': 20, 'GameSession': None, 'RoomDetails': None}))
-        if p.startswith('/ext/') or p in ('/admin/code', '/admin/stop', '/admin/decide', '/admin/ban'): return s.pass_on(b)
+        if p.startswith('/ext/'): return s.pass_on(b)
         if p == '/log': LOG.write('PAGE ' + b.decode('utf8', 'replace')[:3000] + '\n'); return s.give('', code=204)
         if p.startswith('/mp/'): return s.give('', code=204)
         if p == '/join':
