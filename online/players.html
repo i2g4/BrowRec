@@ -21,13 +21,15 @@ const btn=(t,f,c)=>{const b=el('button',c,t); b.type='button'; b.onclick=f; retu
 const twice=(t,sure,f)=>{let on=0; const b=btn(t,()=>{ if(on){f();return} on=1; hold=Date.now()+5000; b.textContent=sure; setTimeout(()=>{on=0;b.textContent=t},5000) }); return b};
 const fresh=(who,r)=>{ if(!r.code)return; $('newfor').textContent='Code for '+who+':'; $('newcode').textContent=r.code; $('new').hidden=false; $('copy').textContent='Copy' };
 let last='', hold=0;
+const id=w=>w.at+' '+w.text, gone=()=>{ try{ return JSON.parse(localStorage.getItem('gone'))||[] }catch(e){ return [] } };
+const drop=w=>{ try{ localStorage.setItem('gone',JSON.stringify([...gone(),id(w)].slice(-200))) }catch(e){} last=''; load(true) };
 async function load(now){ let d; try{ const r=await fetch('/admin/page',{cache:'no-store'}); if(!r.ok)throw 0; d=await r.json(); if($('msg').dataset.off){$('msg').textContent='';delete $('msg').dataset.off} }catch(e){ $('msg').textContent='The server is off.'; $('msg').dataset.off=1; return }
   const t=JSON.stringify(d); if(t===last||(!now&&Date.now()<hold))return; last=t; document.title=(d.waiting.length?'('+d.waiting.length+') ':'')+'Codes and players - BrowRec';
   const fill=(id,L,f,sec)=>{ $(id).replaceChildren(...L.map(f)); if(sec)$(sec).hidden=!L.length };
   const row=(a,b,...x)=>{const l=el('li'),v=el('div'); v.append(el('div','',a)); if(b)v.append(b.nodeType?b:el('div','small',b)); l.append(v,...x); return l};
   const near=w=>{const v=el('div'); v.append(el('div','small','Code for: '+w.who)); if(w.near.length)v.append(el('div','near','Same internet as a blocked player: @'+w.near.join(', @'))); return v};
   fill('waiting',d.waiting,w=>row('@'+w.name+(w.new?'':' (new PC)'),near(w),el('span','num',w.number),btn('Let in',()=>post('decide',{id:w.id,yes:true}),'go'),btn('No',()=>post('decide',{id:w.id,yes:false}))),'Swaiting');
-  fill('warn',d.warnings,w=>row(w.text,new Date(w.at*1000).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true})),'Swarnings');
+  const G=gone(); fill('warn',d.warnings.filter(w=>!G.includes(id(w))),w=>row(w.text,new Date(w.at*1000).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true}),btn('Remove',()=>drop(w))),'Swarnings');
   fill('codes',d.codes,c=>row(c.who,'Works for '+c.hours+' more hour'+(c.hours===1?'':'s'),twice('Cancel code','Sure?',()=>post('stop',{id:c.id}))),'Scodes');
   fill('players',d.players,p=>{ const s=el('div','small',p.state==='banned'?'Blocked':p.online?'Online':'Offline'); if(p.online&&p.state==='in')s.classList.add('on'); if(p.id===1)return row('@'+p.name+' (you)',s);
     return row('@'+p.name+'  ·  '+p.who,s,...(p.state==='banned'?[btn('Unblock',()=>post('ban',{id:p.id,on:false}))]:[btn('Code for a new PC',async()=>fresh('@'+p.name,await post('code',{who:p.who,id:p.id}))),twice('Block','Sure?',()=>post('ban',{id:p.id,on:true}))])) }); }
