@@ -25,9 +25,9 @@ def check():
         with F.ThreadPoolExecutor(4) as x: bad = [n for (n, s, h), g in zip(want, x.map(lambda q: sha(os.path.join(os.path.dirname(d), q[0])), want)) if g != h]
         if not bad: game = os.path.dirname(d); break
         why = f'{len(bad)} files are different, for example {bad[0]}'
-    else: raise Stop(f'This is not the right build. BrowRec needs the one of 6 December 2018 (2018-12-07T02-26-17Z).\n{why}')
+    else: raise Stop(f'This is not the right build. BrowRec needs the one named exactly 2018-12-07T02-26-17Z (not the 2018-12-06 one).\n{why}')
     print('      game: right build,', len(want), 'files checked'); u = unity(); print('      Unity:', u); f, t = ram(); g = shutil.disk_usage(ROOT).free / 1e9; print(f'      memory {t:.0f} GB ({f:.0f} GB free), disk {g:.0f} GB free')
-    if t < 15: raise Stop('This PC has less than 16 GB of memory. That is not enough for the last step.')
+    if t < 6.5: raise Stop('This PC has less than 8 GB of memory. That is not enough.')
     if g < 12 and 'build' not in done: raise Stop('Please free up some disk space first: 12 GB is needed.')
     if not signed_in(): raise Stop('Unity is not signed in yet. Open Unity 2018.1.5f1 once, sign in with a free account (Personal), then close it.')
     o = os.path.join(WORK, 'game')
@@ -70,9 +70,9 @@ def rename():
     import rename as N; N.run()
 def code(): ps('code\\patch.ps1', Game=GDATA, Unity=unity(), Project=PROJECT, Work=WORK)
 def run_unity(method, log, what, *more, until=None):
-    e = dict(os.environ, EMCC_CORES='3'); lg = os.path.join(WORK, log)
+    e = dict(os.environ, EMCC_CORES='1' if SMALL else '3'); lg = os.path.join(WORK, log)
     if os.path.exists(lg): os.remove(lg)
-    p = subprocess.Popen([os.path.join(unity(), 'Editor', 'Unity.exe'), '-batchmode', *more, '-quit', '-buildTarget', 'WebGL', '-projectPath', PROJECT, '-executeMethod', method, '-logFile', lg], env=e); c = watch(p, what, .6, until); s = open(lg, encoding='utf8', errors='replace').read()
+    p = gentle(subprocess.Popen([os.path.join(unity(), 'Editor', 'Unity.exe'), '-batchmode', *more, '-quit', '-buildTarget', 'WebGL', '-projectPath', PROJECT, '-executeMethod', method, '-logFile', lg], env=e)); c = watch(p, what, .6, until); s = open(lg, encoding='utf8', errors='replace').read()
     bad = list(dict.fromkeys(l[:300] for l in s.splitlines() if re.search(r'error CS\d|^Shader error|Multiple precompiled|Error building|BuilderFailed|No valid Unity Editor license|cancelled', l)))[:12]
     for l in s.splitlines():
         if re.match(r'PORT (bake \w+ in|build |shaders|start-up|refl done|bad shader)', l): print('      ' + l[5:200])
@@ -97,14 +97,16 @@ def link():
     b = os.path.join(unity(), 'Editor', 'Data', 'PlaybackEngines', 'WebGLSupport', 'BuildTools'); f = os.path.join(b, 'Emscripten_FastComp_Win'); c = os.path.join(WORK, 'cache'); o = os.path.join(LINK, 'out')
     for x in ('tmp', 'out'): wipe(os.path.join(LINK, x)); os.makedirs(os.path.join(LINK, x))
     if not os.path.exists(c): shutil.copytree(os.path.join(f, 'cache'), c)
-    e = dict(os.environ, EM_CONFIG=os.path.join(b, 'emscripten.config'), LLVM=f, NODE=os.path.join(unity(), 'Editor', 'Data', 'Tools', 'nodejs', 'node.exe'), EMSCRIPTEN=os.path.join(b, 'Emscripten'), EMSCRIPTEN_TMP=os.path.join(LINK, 'tmp'), EM_CACHE=c, EMSCRIPTEN_NATIVE_OPTIMIZER=os.path.join(f, 'optimizer.exe'), BINARYEN=os.path.join(f, 'binaryen'), EMCC_SKIP_SANITY_CHECK='1', EMCC_WASM_BACKEND='0', EM_EXCLUSIVE_CACHE_ACCESS='1', EMCC_CORES='2', BINARYEN_CORES='4'); e.pop('EMCC_DEBUG', None)
-    with open(os.path.join(LINK, 'link.log'), 'w') as g: watch(subprocess.Popen([os.path.join(b, 'Emscripten_Win', 'python', '2.7.5.3_64bit', 'python.exe'), '-E', os.path.join(b, 'Emscripten', 'emcc'), '@' + os.path.join(LINK, 'args.resp')], cwd=LINK, env=e, stdout=g, stderr=g), 'turning the code into web code, part 1', .5)
+    n = os.path.join(WORK, 'nobin')
+    os.makedirs(os.path.join(n, 'bin'), exist_ok=True); shutil.copy(os.path.join(f, 'binaryen', 'bin', 'wasm.js'), os.path.join(n, 'bin'))
+    e = dict(os.environ, EM_CONFIG=os.path.join(b, 'emscripten.config'), LLVM=f, NODE=os.path.join(unity(), 'Editor', 'Data', 'Tools', 'nodejs', 'node.exe'), EMSCRIPTEN=os.path.join(b, 'Emscripten'), EMSCRIPTEN_TMP=os.path.join(LINK, 'tmp'), EM_CACHE=c, EMSCRIPTEN_NATIVE_OPTIMIZER=os.path.join(f, 'optimizer.exe'), BINARYEN=n, EMCC_SKIP_SANITY_CHECK='1', EMCC_WASM_BACKEND='0', EM_EXCLUSIVE_CACHE_ACCESS='1', EMCC_CORES=CORES, BINARYEN_CORES='2' if SMALL else '4'); e.pop('EMCC_DEBUG', None)
+    with open(os.path.join(LINK, 'link.log'), 'w') as g: watch(gentle(subprocess.Popen([os.path.join(b, 'Emscripten_Win', 'python', '2.7.5.3_64bit', 'python.exe'), '-E', os.path.join(b, 'Emscripten', 'emcc'), '@' + os.path.join(LINK, 'args.resp')], cwd=LINK, env=e, stdout=g, stderr=g)), 'turning the code into web code, part 1', .5)
     if not os.path.exists(o + '\\build.wasm'):
         if not os.path.exists(o + '\\build.asm.js'): raise Stop('Making the web code failed. See work\\link\\link.log')
         y = os.path.join(WORK, 'binaryen'); x = y + '\\asm2wasm.exe'
         if not os.path.exists(x):
             shutil.copytree(os.path.join(f, 'binaryen', 'bin'), y, dirs_exist_ok=True); z = bytearray(open(x, 'rb').read()); h = int.from_bytes(z[0x3c:0x40], 'little'); assert z[h + 24:h + 26] == b'\x0b\x02'; z[h + 96:h + 104] = (512 << 20).to_bytes(8, 'little'); open(x, 'wb').write(z)
-        with open(os.path.join(LINK, 'wasm.log'), 'w') as g: watch(subprocess.Popen([x, o + '\\build.asm.js', '--total-memory=1073741824', '-O3', f'--mem-init={o}\\build.js.mem', '--mem-base=1024', '--wasm-only', f'--symbolmap={o}\\build.js.symbols', '-o', o + '\\build.wasm'], env=e, stdout=g, stderr=g), 'turning the code into web code, part 2', .5)
+        with open(os.path.join(LINK, 'wasm.log'), 'w') as g: watch(gentle(subprocess.Popen([x, o + '\\build.asm.js', '--total-memory=1073741824', '-O3', f'--mem-init={o}\\build.js.mem', '--mem-base=1024', '--wasm-only', f'--symbolmap={o}\\build.js.symbols', '-o', o + '\\build.wasm'], env=e, stdout=g, stderr=g)), 'turning the code into web code, part 2', .5)
     if not os.path.exists(o + '\\build.wasm') or os.path.getsize(o + '\\build.wasm') < 10**6: raise Stop('Making the web code failed. See work\\link\\wasm.log')
 def finish():
     for s in ('light.py', 'pack.py'):

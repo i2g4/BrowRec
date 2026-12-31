@@ -8,14 +8,14 @@ The December 2018 version of Rec Room, running in a web browser, on your own com
 
 ## The easy way
 
-1. Get your own copy of the Rec Room build of **6 December 2018**. Its exact name is `2018-12-07T02-26-17Z`. Other builds don't work.
+1. Get your own copy of the Rec Room build named exactly **`2018-12-07T02-26-17Z`**, without mods. Other builds don't work, also not the one that starts with 2018-12-06.
 2. Download **`BrowRec-Tester.zip`** from the [newest release](https://github.com/i2g4/BrowRec/releases/latest).
 3. Right-click it, choose **Extract All**, and pick a short folder, like `C:\BrowRec`.
 4. Double-click **`Start BrowRec.bat`** and do what the window says.
 
 It looks for your game copy, checks your PC, helps you get the right Unity, and turns the game into a web page. That takes 35 to 60 minutes on a fast PC, but only once. After that, the same file starts the game.
 
-You need Windows 10 or 11, **16 GB of memory** and **15 GB of free space**.
+You need Windows 10 or 11, **16 GB of memory** and **15 GB of free space**. PCs with **8 GB** can try it too, but that is new: it takes a lot longer (maybe hours), needs **25 GB** of free space, and you really want an SSD.
 
 ## Set it up yourself
 
@@ -23,7 +23,7 @@ This does the same thing step by step.
 
 Right now this makes the **Dorm Room** and the **Rec Center**, with the BrowRec name, logo and voice lines. The other rooms come later.
 
-1. Get your own copy of the Rec Room build of **6 December 2018**. Its exact name is `2018-12-07T02-26-17Z`. Other builds don't work.
+1. Get your own copy of the Rec Room build named exactly **`2018-12-07T02-26-17Z`**, without mods. Other builds don't work, also not the one that starts with 2018-12-06.
 2. Download BrowRec: green **Code** button, then **Download ZIP**. Unzip it somewhere short, like `C:\BrowRec`.
 3. Unzip the game into the folder `builds\2018`. It is right when `builds\2018\Recroom_Release_Data` exists.
 4. Install **Unity 2018.1.5f1** with **WebGL Build Support** from [Unity's archive](https://unity.com/releases/editor/archive). Open it once, sign in with a free account, and close it.
@@ -69,7 +69,7 @@ If `Convert.bat` stops, it says why. Start it again and it goes on where it stop
 2. **Rename.** `converter/rename.py` changes the old name and logo to BrowRec: 235 pictures, the 3D sign, the texts and 25 sounds. It also hangs a poster with the controls in the Rec Center. This always runs. `converter/brand` only has the differences and lists of cut points, so it does nothing without your own copy of the game.
 3. **Fix the code.** `converter/code/patch.ps1` takes out thousands of junk functions and swaps the parts a browser can't do (Steam, threads, sockets, microphone) for our own ones in `converter/code/PortShim.cs`.
 4. **Fix the graphics.** `converter/shaders` has new shaders for the web, Unity bakes the light again, and `converter/light.py` repairs what gets lost on the way.
-5. **Build.** Unity builds the game, and the last step runs by itself, so it fits in 16 GB of RAM. `converter/pack.py` makes the files for the page.
+5. **Build.** Unity builds the game, and the last step runs by itself, so it fits in 16 GB of RAM. On a PC with 8 GB, Windows uses the disk as extra memory. `converter/pack.py` makes the files for the page.
 6. **Play.** `Play.bat` starts a small server that only your own PC can reach. It also plays the part of the old game servers. Then open http://localhost:8040.
 7. **Play with others.** `Play Online.bat` starts `online/client.py`. It shows your own copy of the game too, and passes only the online things on to the BrowRec server.
 

@@ -28,6 +28,12 @@ def version(f):
 class M(ctypes.Structure): _fields_ = [('l', ctypes.c_ulong), ('load', ctypes.c_ulong)] + [(n, ctypes.c_ulonglong) for n in ('tot', 'free', 'a', 'b', 'c', 'd', 'e')]
 def ram():
     m = M(); m.l = ctypes.sizeof(m); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m.free / 2**30, m.tot / 2**30
+SMALL = ram()[1] < 13 or os.environ.get('BROWREC_SMALL') == '1'
+CORES = '1' if SMALL else '2'
+def gentle(p):
+    if not SMALL: return p
+    k = ctypes.WinDLL('kernel32'); k.SetProcessAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]; k.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]; h = int(p._handle)
+    k.SetProcessAffinityMask(h, (1 << max(1, min(4, (os.cpu_count() or 2) // 2))) - 1); k.SetPriorityClass(h, 0x4000); return p
 def kill(p): subprocess.run(['taskkill', '/F', '/T', '/PID', str(p.pid)], capture_output=True)
 def watch(p, what, least, until=None):
     t = time.time(); low = 99; said = 0
@@ -35,7 +41,7 @@ def watch(p, what, least, until=None):
         while p.poll() is None:
             time.sleep(1); f = ram()[0]; low = min(low, f); s = int(time.time() - t)
             if until and until(): time.sleep(1); kill(p); p.wait(); break
-            if f < least: kill(p); raise Stop(f'This PC ran out of free memory during: {what}.\nClose other programs (browser, games) and start Convert.bat again. It goes on where it stopped.')
+            if f < least and not SMALL: kill(p); raise Stop(f'This PC ran out of free memory during: {what}.\nClose other programs (browser, games) and start Convert.bat again. It goes on where it stopped.')
             if s - said >= 30: said = s; print(f'      still busy: {what} ({s // 60} min {s % 60:02d} s)')
     except BaseException:
         if p.poll() is None: kill(p)

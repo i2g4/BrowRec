@@ -10,18 +10,20 @@ def yes(t): return ask(t + ' (Enter = yes, n = no)').lower() not in ('n', 'no')
 def pc():
     if len(ROOT) > 60 or not ROOT.isascii(): raise Stop(f'BrowRec is in a folder that Unity cannot work with:\n{ROOT}\n\nMove the whole folder somewhere short and simple, like C:\\BrowRec, and start it there.')
     t = ram()[1]; g = shutil.disk_usage(ROOT).free / 1e9; old = os.path.exists(os.path.join(WORK, 'project'))
-    if t < 15: raise Stop(f'This PC has {t:.0f} GB of memory. Making the game needs 16 GB, so it would not work here.')
-    if g < (5 if old else 15): raise Stop(f'There is only {g:.0f} GB free on this drive. Free up some space first: 15 GB is needed.')
+    if t < 6.5: raise Stop(f'This PC has {t:.0f} GB of memory. Making the game needs at least 8 GB, so it would not work here.')
+    need = (15 if old else 25) if SMALL else (5 if old else 15)
+    if g < need: raise Stop(f'There is only {g:.0f} GB free on this drive. Free up some space first: {need} GB is needed.')
     say(f'This PC: fine ({t:.0f} GB memory, {g:.0f} GB free space)')
+    if SMALL: say('It has less than 16 GB of memory, so making the game takes a lot longer. That can be hours.')
 def in_folder(d):
-    return int(any(not os.path.isfile(os.path.join(d, n)) or os.path.getsize(os.path.join(d, n)) != s for n, s, h in WANT))
+    return sum(not os.path.isfile(os.path.join(d, n)) or os.path.getsize(os.path.join(d, n)) != s for n, s, h in WANT)
 def in_zip(f):
     try:
         with zipfile.ZipFile(f) as z: L = {i.filename.replace('\\', '/'): i.file_size for i in z.infolist()}
     except (OSError, zipfile.BadZipFile, NotImplementedError): return None
     P = {n[:n.index(MARK + '/')] for n in L if MARK + '/' in n}; best = None
     for p in P:
-        r = p, int(any(L.get(p + n.replace('\\', '/')) != s for n, s, h in WANT)); best = r if best is None or r[1] < best[1] else best
+        r = p, sum(L.get(p + n.replace('\\', '/')) != s for n, s, h in WANT); best = r if best is None or r[1] < best[1] else best
     return best
 def look(p):
     if os.path.isfile(p):
@@ -63,7 +65,7 @@ def game():
         say(f'Found it: {x[1]}')
         if yes('Use this one?'): return bring(*x)
     if any(x[3] for x in F): say('I found Rec Room, but another build: ' + next(x[1] for x in F if x[3]))
-    say('\nBrowRec needs your own copy of the Rec Room build of 6 December 2018.\nIts exact name is 2018-12-07T02-26-17Z.\nBrowRec does not come with the game, and it cannot download it.')
+    say('\nBrowRec needs your own copy of one Rec Room build from December 2018.\nIts name is exactly 2018-12-07T02-26-17Z. The one that starts with 2018-12-06 is a different build.\nBrowRec does not come with the game, and it cannot download it.')
     while True:
         p = ask('Drag the game folder or ZIP into this window and press Enter:').strip('"').strip()
         if not p: continue
@@ -71,7 +73,7 @@ def game():
         if p.lower().endswith(('.rar', '.7z')): say('I cannot open this kind of file. Unpack it first, then drag the folder in.'); continue
         F = look(p); G = [x for x in F if not x[3]]
         if G: return bring(*G[0])
-        say('That is Rec Room, but not the build of 6 December 2018, or some files are missing.' if F else f'There is no Rec Room in there. The right folder has "{MARK}" in it.')
+        say(f'That is Rec Room, but {min(x[3] for x in F)} of the {len(WANT)} files that BrowRec needs are missing or different.\nIt has to be the build named exactly 2018-12-07T02-26-17Z, not the one that starts with 2018-12-06.\nIs it the right one? Then download it again, and use it without mods.' if F else f'There is no Rec Room in there. The right folder has "{MARK}" in it.')
 def editor():
     opened = False
     while True:
@@ -89,7 +91,7 @@ def editor():
         ask('Press Enter when that is done:')
     say('Unity: fine')
 def convert():
-    say('\nEverything is ready. Now the game gets turned into a web page. This happens only once.\nIt takes 35 to 60 minutes on a fast PC, and longer on a slower one.\nClose your browser and your games, because it needs a lot of memory.'); ask('Press Enter to start:')
+    say('\nEverything is ready. Now the game gets turned into a web page. This happens only once.\n' + ('Your PC has less than 16 GB of memory, so this can take hours. Windows uses your disk as extra memory.\nClose everything else, plug in your laptop, and let it run. If it stops, start it again: it goes on where it was.' if SMALL else 'It takes 35 to 60 minutes on a fast PC, and longer on a slower one.\nClose your browser and your games, because it needs a lot of memory.')); ask('Press Enter to start:')
     ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
     e = dict(os.environ, BROWREC_START=ME)
     for f in ('get_tools.py', 'convert.py'):
