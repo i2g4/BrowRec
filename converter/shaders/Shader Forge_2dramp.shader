@@ -10,7 +10,6 @@ Shader "Shader Forge/2dramp" {
 		struct Input { float2 tc0; float3 viewDir; };
 		void vert(inout appdata_full v, out Input o) { UNITY_INITIALIZE_OUTPUT(Input,o); o.tc0=v.texcoord.xy; }
 		#define PUV(t) (IN.tc0*t##_ST.xy+t##_ST.zw)
-		// toon light from the original: the ramp picture is read by light (across) and by view angle (up)
 		struct Out { fixed3 Albedo; fixed3 Normal; fixed3 Emission; half Specular; fixed Gloss; fixed Alpha; };
 		half4 LightingRamp(Out s, half3 L, half3 V, half atten) { float d=dot(s.Normal,L); float u=saturate(d*.5+.5),v=pow(max(saturate(dot(s.Normal,V)*.5+.5),1e-4),exp(_VExponent)); d=max(d,0);
 			float3 r=tex2D(_2DRamp,float2(u,v)*_2DRamp_ST.xy+_2DRamp_ST.zw).rgb; float h=pow(max(dot(s.Normal,normalize(L+V)),1e-4),exp2(_Gloss*10+1))*d;

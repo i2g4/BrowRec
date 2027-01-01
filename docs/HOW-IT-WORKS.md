@@ -1,6 +1,6 @@
 # How BrowRec works
 
-These are the problems we ran into and how each one was solved. `Convert.bat` does all of this by itself for the Dorm Room and the Rec Center, in the folder `work`. The text below is about the workshop version for all rooms, with folders inside `C:\RebornRec\port2018`.
+These are the problems we ran into and how each one was solved. `Convert.bat` does all of this by itself for the Dorm Room, the Rec Center, Golden Trophy, Disc Golf Lake, the Maker Room, the empty dorm and Spotlight, in the folder `work`. The text below is about the workshop version for all rooms, with folders inside `C:\RebornRec\port2018`.
 
 ## Folders and programs you need
 

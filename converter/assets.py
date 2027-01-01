@@ -1,7 +1,7 @@
 import os, re, collections
 from common import *
 A = PROJECT.replace('\\', '/') + '/Assets'
-SCENES = ('main_root', 'splash_screen', 'empty', 'ProfileSelection', 'dormroom2', 'reccenter')
+SCENES = ('main_root', 'splash_screen', 'empty', 'ProfileSelection', 'dormroom2', 'reccenter', 'Quest_additive', 'Quest_Foyer', 'Quest_Armory', 'Quest_Hallway1', 'Quest_Hallway2', 'Quest_Hallway3', 'Quest_DeadIsland', 'Quest_Hallway4', 'Quest_Library', 'Quest_Hallway5', 'Quest_Battlefield', 'Quest_Cafeteria', 'discgolf', 'Basement', 'Spotlight', 'DormBlank')
 TXT = ('.unity', '.prefab', '.asset', '.mat', '.controller', '.overridecontroller', '.anim', '.mixer', '.playable', '.shadervariants', '.mask', '.fontsettings', '.physicmaterial', '.spriteatlas', '.lighting')
 g2p = {}; cache = {}
 def scan():

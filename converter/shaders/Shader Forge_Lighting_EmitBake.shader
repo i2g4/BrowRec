@@ -16,7 +16,6 @@ Shader "Shader Forge/Lighting/EmitBake" {
 		Pass {
 		Name "Meta" Tags { "LightMode"="Meta" } Cull Off
 		CGPROGRAM
-		// the glow these invisible panels give to the room when the light is worked out
 		#pragma vertex vert
 		#pragma fragment frag
 		#pragma shader_feature EDITOR_VISUALIZATION

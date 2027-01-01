@@ -13,22 +13,26 @@ The December 2018 version of Rec Room, running in a web browser, on your own com
 3. Right-click it, choose **Extract All**, and pick a short folder, like `C:\BrowRec`.
 4. Double-click **`Start BrowRec.bat`** and do what the window says.
 
-It looks for your game copy, checks your PC, helps you get the right Unity, and turns the game into a web page. That takes 35 to 60 minutes on a fast PC, but only once. After that, the same file starts the game.
+It looks for your game copy, checks your PC, helps you get the right Unity, and turns the game into a web page. That takes about an hour on a fast PC, but only once. After that, the same file starts the game.
 
-You need Windows 10 or 11, **16 GB of memory** and **15 GB of free space**. PCs with **8 GB** can try it too, but that is new: it takes a lot longer (maybe hours), needs **25 GB** of free space, and you really want an SSD.
+You need Windows 10 or 11, **16 GB of memory** and **20 GB of free space**. PCs with **8 GB** can try it too, but that is new: it takes a lot longer (maybe hours), needs **30 GB** of free space, and you really want an SSD.
 
 ## Set it up yourself
 
 This does the same thing step by step.
 
-Right now this makes the **Dorm Room** and the **Rec Center**, with the BrowRec name, logo and voice lines. The other rooms come later.
+This makes the **Dorm Room**, the **Rec Center**, **Golden Trophy**, **Disc Golf Lake** and the rooms you can build in: **Maker Room**, **empty dorm** and **Spotlight**. All with the BrowRec name, logo and voice lines.
 
 1. Get your own copy of the Rec Room build named exactly **`2018-12-07T02-26-17Z`**, without mods. Other builds don't work, also not the one that starts with 2018-12-06.
 2. Download BrowRec: green **Code** button, then **Download ZIP**. Unzip it somewhere short, like `C:\BrowRec`.
 3. Unzip the game into the folder `builds\2018`. It is right when `builds\2018\Recroom_Release_Data` exists.
-4. Install **Unity 2018.1.5f1** with **WebGL Build Support** from [Unity's archive](https://unity.com/releases/editor/archive). Open it once, sign in with a free account, and close it.
-5. Double-click **`Convert.bat`**. The first time it also gets the free tools it needs from their official pages. It took 35 to 60 minutes on a PC with an i5-14400F.
+4. Install **Unity 2018.1.5f1** with **WebGL Build Support** straight from Unity: first [the editor](https://download.unity3d.com/download_unity/732dbf75922d/Windows64EditorInstaller/UnitySetup64-2018.1.5f1.exe), then [the WebGL part](https://download.unity3d.com/download_unity/732dbf75922d/TargetSupportInstaller/UnitySetup-WebGL-Support-for-Editor-2018.1.5f1.exe). Open it once, sign in with a free account, and close it.
+5. Double-click **`Convert.bat`**. The first time it also gets the free tools it needs from their official pages. It took 54 minutes on a PC with an i5-14400F.
 6. Double-click **`Play.bat`** to play alone. The game opens in your browser at http://localhost:8040.
+
+**Crouch with X.** Ctrl works too, but Ctrl and W together close the tab, and browsers don't let a page stop that.
+
+**Got a newer ZIP?** Close the BrowRec window, extract the new ZIP to the same place and replace the files. Your account stays. Most of the time the game stays too. If yours only has the Dorm Room and the Rec Center, the window asks if you want the new rooms. For those it has to make the game one more time.
 
 ## Play with others
 
@@ -52,12 +56,13 @@ If `Convert.bat` stops, it says why. Start it again and it goes on where it stop
 - Rec Center
 - Golden Trophy (the goblin quest)
 - Disc Golf Lake
-- Maker Pen and the old Sandbox Machine
+- Maker Room, empty dorm and Spotlight: build with the Maker Pen, save it, and let others in
 - First person and third person view, mouse and keyboard
 
 ## What doesn't
 
-- Rooms you didn't convert. The game says that the room does not exist, also when a friend is in one.
+- All other rooms, like Paintball. The game says that the room does not exist.
+- The old Sandbox Machine. It comes from another build, so it is only in the workshop version.
 - No microphone and no VR.
 - Phones: it starts, but runs out of memory.
 
@@ -79,7 +84,7 @@ There is more in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
 | Folder | What it is |
 |---|---|
-| `converter/` | Turns your copy of the game into a web build of the Dorm Room and the Rec Center |
+| `converter/` | Turns your copy of the game into a web build with seven rooms |
 | `online/` | The page for playing with others |
 | `builds/` | Your copy of the game goes here |
 | `tools/`, `unity-code/` | The workshop version of the same thing, for all rooms |
@@ -88,7 +93,7 @@ There is more in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
 ## Before you try it
 
-This is a hobby project. The scripts in `tools/` and `rename/` are not a one-click install: they expect everything in `C:\RebornRec\port2018`. In the game from `Convert.bat`, the buttons for the other rooms only say that the room does not exist.
+This is a hobby project. The scripts in `tools/` and `rename/` are not a one-click install: they expect everything in `C:\RebornRec\port2018`. The buttons for rooms that are not in there only say that the room does not exist.
 
 ## Not official
 

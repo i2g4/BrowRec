@@ -13,6 +13,8 @@ def pictures():
         if not os.path.exists(p): raise Stop(f'A picture is missing in the project: {name}\nStart "Convert.bat unpack" to begin again.')
         if not w:
             b = open(p, 'rb').read(); s = sha(b)
+            if s not in (old, new):
+                e = os.path.splitext(p); p = next((q for q in sorted(glob.glob(glob.escape(re.sub(r'_\d+$', '', e[0])) + '*' + e[1])) if os.path.getsize(q) == x and sha(open(q, 'rb').read()) in (old, new)), p); b = open(p, 'rb').read(); s = sha(b)
             if s == new: same += 1; continue
             if s != old or len(b) != x: raise Stop(f'{name} is not the original file.\nStart "Convert.bat unpack" to begin again.')
             put(p, lambda q: open(q, 'wb').write((np.frombuffer(b, 'u1') ^ d).tobytes())); n += 1; continue

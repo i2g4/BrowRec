@@ -5,7 +5,6 @@ Shader "Projector/Multiply" {
 		Pass {
 		Blend DstColor Zero ZWrite Off ZTest LEqual Cull Back ColorMask RGB Offset -1, -1
 		CGPROGRAM
-		// from the original: the picture is placed by the projector's own matrices, not by the wall's texture coordinates
 		#pragma vertex vert
 		#pragma fragment frag
 		#pragma multi_compile_fog

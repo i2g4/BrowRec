@@ -1,5 +1,4 @@
 Shader "Shader Forge/Leaf_noClip(instanced)" {
-	// written after the original compiled program (tools/disasm.py)
 	PROPERTIES _Color
 	SubShader {
 		Tags { "DisableBatching"="True" "IgnoreProjector"="True" "Queue"="AlphaTest+50" "RenderType"="TransparentCutout" }
@@ -17,7 +16,6 @@ Shader "Shader Forge/Leaf_noClip(instanced)" {
 			#include "Lighting.cginc"
 			#include "AutoLight.cginc"
 			float4 _Color; sampler2D _Texture; float4 _Texture_ST; float _OpacityPower, _DiffPower, _Spec, _Gloss, _DiffAmbLight, _Speed, _Amplitude, _WaveLength;
-			// wind, as in the original: the whole vertex moves along a wave that runs over world x
 			float4 sway(float4 v) { float x = mul(unity_ObjectToWorld, v).x; v.xyz += sin(x * _WaveLength + _Speed * _Time.y) * _Amplitude; return v; }
 			struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 w : TEXCOORD1; half3 n : TEXCOORD2; UNITY_FOG_COORDS(3) UNITY_SHADOW_COORDS(4) };
 			v2f vert(appdata_full v) { v2f o; UNITY_SETUP_INSTANCE_ID(v); UNITY_INITIALIZE_OUTPUT(v2f, o); v.vertex = sway(v.vertex); o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord.xy; o.w = mul(unity_ObjectToWorld, v.vertex).xyz; o.n = UnityObjectToWorldNormal(v.normal); UNITY_TRANSFER_SHADOW(o, v.texcoord1.xy); UNITY_TRANSFER_FOG(o, o.pos); return o; }
@@ -43,7 +41,6 @@ Shader "Shader Forge/Leaf_noClip(instanced)" {
 			#include "Lighting.cginc"
 			#include "AutoLight.cginc"
 			float4 _Color; sampler2D _Texture; float4 _Texture_ST; float _OpacityPower, _DiffPower, _Spec, _Gloss, _DiffAmbLight, _Speed, _Amplitude, _WaveLength;
-			// wind, as in the original: the whole vertex moves along a wave that runs over world x
 			float4 sway(float4 v) { float x = mul(unity_ObjectToWorld, v).x; v.xyz += sin(x * _WaveLength + _Speed * _Time.y) * _Amplitude; return v; }
 			struct v2f { V2F_SHADOW_CASTER; float2 uv : TEXCOORD1; float3 w : TEXCOORD2; };
 			v2f vert(appdata_base v) { v2f o; UNITY_SETUP_INSTANCE_ID(v); UNITY_INITIALIZE_OUTPUT(v2f, o); v.vertex = sway(v.vertex); o.uv = v.texcoord.xy; o.w = mul(unity_ObjectToWorld, v.vertex).xyz; TRANSFER_SHADOW_CASTER_NOPOS(o, o.pos) return o; }

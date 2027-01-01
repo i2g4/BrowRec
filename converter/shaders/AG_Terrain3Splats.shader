@@ -1,5 +1,4 @@
 Shader "AG/Terrain3Splats" {
-	// written after the original compiled program: three grounds mixed by the control picture and by their own height (alpha)
 	PROPERTIES
 	SubShader {
 		Tags { "Queue"="Geometry+100" "RenderType"="Opaque" }

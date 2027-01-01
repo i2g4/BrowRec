@@ -26,6 +26,11 @@ def code():
     m = os.path.join(PROJECT, 'Packages', 'manifest.json'); j = json.load(open(m, encoding='utf8'))
     for x in ('package-manager-ui', 'ads', 'analytics', 'purchasing', 'textmeshpro', 'standardevents'): j['dependencies']['com.unity.' + x] = 'exclude'
     json.dump(j, open(m, 'w', encoding='utf8'), indent=2); print('      code files', n)
+def cube(o, lv):
+    t = o.read_typetree(); raw = bytes(t['image data'])
+    if not raw: from UnityPy.helpers.ResourceReader import get_resource_data; d = t['m_StreamData']; raw = bytes(get_resource_data(d['path'], o.assets_file, d['offset'], d['size']))
+    if t['m_TextureFormat'] != 24 or t['m_Width'] != 128: return 0
+    os.makedirs(NOW + '/refl', exist_ok=True); open(f"{NOW}/refl/{lv}_{t['m_Name']}.bc6", 'wb').write(raw); return 1
 def lists():
     os.makedirs(NOW, exist_ok=True); env = UnityPy.load(os.path.join(GDATA, 'globalgamemanagers.assets')); L = []
     for o in env.objects:
@@ -45,12 +50,12 @@ def lists():
         gi = sorted(set(gi)); wr(f'{NOW}/gi{tag}.txt', '\n'.join(' '.join(map(str, x)) for x in gi)); refl = 0
         for o in objs[f'sharedassets{lv}.assets'].values():
             if o.type.name == 'LightProbes': probes = o.read_typetree()['m_Data']['m_Positions']
-            if o.type.name == 'Cubemap':
-                t = o.read_typetree(); raw = bytes(t['image data'])
-                if not raw: from UnityPy.helpers.ResourceReader import get_resource_data; d = t['m_StreamData']; raw = bytes(get_resource_data(d['path'], o.assets_file, d['offset'], d['size']))
-                if t['m_TextureFormat'] == 24 and t['m_Width'] == 128: os.makedirs(NOW + '/refl', exist_ok=True); open(f"{NOW}/refl/{lv}_{t['m_Name']}.bc6", 'wb').write(raw); refl += 1
+            if o.type.name == 'Cubemap': refl += cube(o, lv)
         wr(f'{NOW}/probes{tag}.txt', '\n'.join(f"{v['x']} {v['y']} {v['z']}" for v in probes)); print('      room', 'Rec Center' if tag else 'Dorm Room', ' lit objects', len(gi), ' light points', len(probes), ' reflections', refl)
         if not (gi and probes and refl): raise Stop('Something is missing in the game files.')
+    for lv in ('7', '70'):
+        for o in UnityPy.load(os.path.join(GDATA, f'sharedassets{lv}.assets')).objects:
+            if o.type.name == 'Cubemap': cube(o, lv)
     print('      start order', len(L))
     if not (L and names): raise Stop('Something is missing in the game files.')
     return names
@@ -88,4 +93,6 @@ def shaders():
     print('      effects rewritten', n)
 def used():
     Q.scan(); Q.cache.clear(); _, scr = Q.closure(Q.scenes() + Q.resources()); wr(os.path.join(WORK, 'used.txt'), '\n'.join(f'{g} {f} {c}' for (f, g), c in scr.items())); print('      kinds of scripts used', len(scr))
-def run(): code(); names = lists(); slim(names); shaders(); used()
+def run():
+    import rooms
+    code(); rooms.run(); names = lists(); slim(names); shaders(); used()

@@ -60,7 +60,7 @@ def unpack():
     threading.Thread(target=talk, daemon=True).start(); watch(p, 'unpacking the game', 1.0, lambda: ready)
     if err: raise err[0]
     if not ready or not os.path.exists(os.path.join(PROJECT, 'Assets', 'Plugins', 'Assembly-CSharp.dll')): raise Stop('Unpacking failed. See work\\unpack.log')
-    done.pop('prepare', None)
+    wipe(os.path.join(WORK, 'unused')); done.pop('prepare', None)
 def prepare():
     begun = os.path.join(WORK, 'project', 'begun.txt')
     if os.path.exists(begun): print('      the last try stopped halfway, so the game is unpacked again'); unpack(); wipe(os.path.join(WORK, 'unused'))
@@ -81,6 +81,7 @@ def light():
     c, bad = run_unity('PortDorm.Light', 'light.log', 'reading the project and baking the light')
     if c or bad or 'PORT bake True' not in open(os.path.join(WORK, 'light.log'), encoding='utf8', errors='replace').read(): raise Stop('Unity could not finish. See work\\light.log\n' + '\n'.join(bad))
 def build():
+    import rooms; rooms.after_light()
     r = os.path.join(PROJECT, 'Temp', 'emcc_arguments.resp'); D = os.path.join(LINK, 'Data'); wipe(LINK)
     if os.path.exists(r): os.remove(r)
     c, bad = run_unity('Port.Build', 'build.log', 'building the game', '-nographics', until=lambda: os.path.exists(r) and os.path.getsize(r) > 500)
@@ -117,7 +118,9 @@ def main():
     os.makedirs(WORK, exist_ok=True); t0 = time.time(); redo = sys.argv[1] if len(sys.argv) > 1 else None
     if redo:
         for n in [s[0] for s in STEPS][[s[0] for s in STEPS].index(redo):]: done.pop(n, None)
-    print('\n  BrowRec converter: Dorm Room, Rec Center and playing with others\n')
+    print('\n  BrowRec converter: Dorm Room, Rec Center, Golden Trophy, Disc Golf Lake, Create Room and playing with others\n')
+    if done and done.get('rooms') != ROOMS: print('  This version has more rooms than the one you made, so the game is made again.\n'); done.clear()
+    done['rooms'] = ROOMS
     for i, (n, text, f, always) in enumerate(STEPS, 1):
         if n in done and not always: print(f'  [{i}/{len(STEPS)}] {text}: already done'); continue
         print(f'  [{i}/{len(STEPS)}] {text}'); t = time.time(); f(); [done.pop(q[0], None) for q in STEPS[i:] if not always]; done[n] = round(time.time() - t); json.dump(done, open(DONE, 'w'))

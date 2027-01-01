@@ -30,6 +30,7 @@ def ram():
     m = M(); m.l = ctypes.sizeof(m); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m.free / 2**30, m.tot / 2**30
 SMALL = ram()[1] < 13 or os.environ.get('BROWREC_SMALL') == '1'
 CORES = '1' if SMALL else '2'
+ROOMS = 2
 def gentle(p):
     if not SMALL: return p
     k = ctypes.WinDLL('kernel32'); k.SetProcessAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]; k.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]; h = int(p._handle)

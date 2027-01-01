@@ -20,7 +20,7 @@ Shader "UI/Default-Depth" {
 		v2f vert(a2v v) { v2f o; o.pos=UnityObjectToClipPos(v.vertex); o.uv=v.uv; o.wpos=v.vertex.xyz; o.spos=ComputeNonStereoScreenPos(o.pos); o.color=v.color; return o; }
 		float4 frag(v2f i) : SV_Target { float4 c=(tex2D(_MainTex,UV(_MainTex))+_TextureSampleAdd)*_Color*i.color; c.a*=UnityGet2DClipping(i.wpos.xy,_ClipRect);
 		#ifdef UNITY_UI_ALPHACLIP
-		clip(min(c.a-0.001,tex2D(_MainTex,UV(_MainTex)).a-0.25)); // original cuts at 0.001; the blurred edge of small pictures still blocked what is behind them
+		clip(min(c.a-0.001,tex2D(_MainTex,UV(_MainTex)).a-0.25));
 		#endif
 		return c; }
 		ENDCG

@@ -46,5 +46,5 @@ with open(o+'out.wasm.framework.unityweb','wb') as w:
     w.write(b'(function(Module) {\n'+j+b'\n});')
 json.dump({"companyName":"port","productName":"BrowRec","dataUrl":"out.data.unityweb","wasmCodeUrl":"out.wasm.code.unityweb","wasmFrameworkUrl":"out.wasm.framework.unityweb","TOTAL_MEMORY":2130706432,"graphicsAPI":["WebGL 2.0"],"webglContextAttributes":{"preserveDrawingBuffer":False},"splashScreenStyle":"Dark","backgroundColor":"#15181D"},open(o+'out.json','w'))
 shutil.copy(b+'UnityLoader.js',o+'UnityLoader.js')
-open(o+'rooms.txt','w').write('dormroom reccenter')
+open(o+'rooms.txt','w').write('dormroom reccenter goldentrophy discgolflake makerroom emptydormroom spotlight')
 print('packed',len(fs),'files,',[(x,os.path.getsize(o+x)) for x in os.listdir(o)])

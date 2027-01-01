@@ -5,7 +5,6 @@ Shader "AG/AvatarFace" {
 		Pass {
 		Blend Zero SrcColor ZWrite Off ZTest LEqual Cull Back Offset -1, -1
 		CGPROGRAM
-		// written from the original compiled shader (tools/disasm.py): six layers of one picture sheet, multiplied together
 		#pragma vertex vert
 		#pragma fragment frag
 		#pragma target 3.5

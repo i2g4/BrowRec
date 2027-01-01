@@ -3,7 +3,6 @@ Shader "Nature/Terrain/Advanced Bumped (Lite)" {
 	SubShader {
 		Tags { "Queue"="Geometry-100" "RenderType"="Opaque" "SplatCount"="4" }
 		CGPROGRAM
-		// written after the original compiled program: four grounds mixed by the control picture and by their own height (alpha)
 		#pragma surface surf Lambert vertex:vert
 		#pragma target 3.0
 		sampler2D _Control, _Splat0, _Splat1, _Splat2, _Splat3; float4 _Control_ST, _Splat0_ST, _Splat1_ST, _Splat2_ST, _Splat3_ST; float _Depth;

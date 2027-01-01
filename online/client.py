@@ -78,7 +78,7 @@ class C(SimpleHTTPRequestHandler):
         s.close_connection = True
         try: u = socket.create_connection(NET, 15); u = SSL.wrap_socket(u, server_hostname=WORLD.hostname) if SAFE else u
         except OSError: return s.send_error(502)
-        u.settimeout(None); u.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1); s.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        u.settimeout(100 if s.path.split('?')[0] == '/live' else None); u.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1); s.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         keep_ = ('upgrade', 'connection', 'sec-websocket-key', 'sec-websocket-version'); head = [f'GET {s.path} HTTP/1.1', f'Host: {WORLD.netloc}', f'Origin: {WORLD.scheme}://{WORLD.netloc}', 'Authorization: BrowRec ' + key()] + [f'{k}: {v}' for k, v in s.headers.items() if k.lower() in keep_]
         def back():
             try:

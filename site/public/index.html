@@ -13,7 +13,7 @@ html,body{margin:0;height:100%;background:#15181d;color:#eee;font:16px system-ui
 #err{position:fixed;left:12px;bottom:12px;right:12px;max-width:640px;background:#5a1d1d;border-radius:8px;padding:12px 16px;display:none}
 </style></head><body>
 <div id="game"></div>
-<div id="load"><img id="logo" src="logo.svg" alt="BrowRec"><button id="play">Play BrowRec</button><div id="msg" role="status">Turn your sound on. Loading takes about half a minute.</div><div id="keys"><b>V</b> first person · <b>E</b> pick up · <b>Tab</b> menu</div><div id="bar" hidden><div id="fill"></div></div></div>
+<div id="load"><img id="logo" src="logo.svg" alt="BrowRec"><button id="play">Play BrowRec</button><div id="msg" role="status">Turn your sound on. Loading takes about half a minute.</div><div id="keys"><b>V</b> first person · <b>E</b> pick up · <b>X</b> crouch · <b>Tab</b> menu</div><div id="bar" hidden><div id="fill"></div></div></div>
 <div id="hint" hidden></div>
 <div id="back" role="status" hidden>Click the game to keep playing</div>
 <div id="err" role="alert"></div>
@@ -38,6 +38,11 @@ window.addEventListener('mousedown',e=>{ if(!lost())return; eat=true; e.stopImme
 window.addEventListener('mouseup',e=>{ if(!eat)return; eat=false; e.stopImmediatePropagation(); },true);
 window.addEventListener('mousemove',e=>{ if(lost())e.stopImmediatePropagation(); },true);
 window.addEventListener('keydown',e=>{ if(lost()&&/^Key[WASD]$/.test(e.code)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)again(); },true);
+let low=false; const duck=on=>{ if(low===on)return; low=on; window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{key:'Control',code:'ControlLeft',keyCode:17,which:17,location:1,ctrlKey:on,bubbles:true,cancelable:true})); };
+window.addEventListener('keydown',e=>{ if(e.isTrusted&&e.code==='KeyX'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&held())duck(true); });
+window.addEventListener('keyup',e=>{ if(e.isTrusted&&e.code==='KeyX')duck(false); }); window.addEventListener('blur',()=>duck(false)); document.addEventListener('pointerlockchange',()=>{ if(!held())duck(false); });
+let meant=0; window.addEventListener('keydown',e=>{ if(e.code==='F5'||e.code==='KeyR'&&e.ctrlKey&&e.shiftKey)meant=Date.now(); },true);
+window.addEventListener('beforeunload',e=>{ if(!window.game||window.bye||$('lost')||Date.now()-meant<3000)return; e.preventDefault(); e.returnValue='x'; });
 function start(){ $('play').hidden=true; $('bar').hidden=false; $('msg').textContent='Loading the game…';
 window.game=UnityLoader.instantiate('game','Build/out.json',{onProgress:(g,p)=>{$('fill').style.width=(p*100)+'%'; if(p>=.9)$('msg').textContent='Starting BrowRec…'; if(p>=1)setTimeout(()=>$('load').remove(),500);},
  Module:{onRuntimeInitialized(){send('started')}}});}

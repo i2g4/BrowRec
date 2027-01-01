@@ -13,9 +13,9 @@ Shader "Unlit/Eraser" {
 		struct a2v { float4 vertex:POSITION; float2 uv:TEXCOORD0; float4 color:COLOR; };
 		struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float3 wpos:TEXCOORD1; float4 spos:TEXCOORD2; float4 color:COLOR; };
 		#define UV(t) (i.uv*t##_ST.xy+t##_ST.zw)
-		v2f vert(a2v v) { v2f o; o.pos=float4(v.vertex.xy,0,1); /* the stroke is already in board space, as in the original */
+		v2f vert(a2v v) { v2f o; o.pos=float4(v.vertex.xy,0,1);
 		#if !UNITY_UV_STARTS_AT_TOP
-		o.pos.y=-o.pos.y; /* OpenGL keeps pictures the other way up than the original's DirectX */
+		o.pos.y=-o.pos.y;
 		#endif
 		 o.uv=v.uv; o.wpos=mul(unity_ObjectToWorld,v.vertex).xyz; o.spos=ComputeNonStereoScreenPos(o.pos); o.color=v.color; return o; }
 		float4 frag(v2f i) : SV_Target { return 0; }
